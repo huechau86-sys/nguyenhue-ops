@@ -1,0 +1,1235 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#1e3a8a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="NH Ops" />
+  <title>NguyenHue Ops - Hệ thống Quản lý Vận hành Toàn diện (vanhue.id.vn)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://unpkg.com/html5-qrcode"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Inter', sans-serif; background-color: #f1f5f9; }
+    .tab-active { background-color: #1e3a8a; color: #ffffff; font-weight: 600; }
+    .dept-active { background-color: #0f172a; color: #ffffff; }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
+  </style>
+</head>
+<body class="text-slate-800 antialiased">
+
+  <!-- MÀN HÌNH ĐĂNG NHẬP -->
+  <div id="loginScreen" class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-slate-900 via-blue-950 to-slate-900">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md p-8">
+      <div class="text-center mb-6">
+        <div class="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-blue-900 text-white font-bold text-2xl mb-3 shadow-md">NH</div>
+        <h1 class="text-2xl font-bold text-slate-900">NguyenHue Ops</h1>
+        <p class="text-sm text-slate-500 mt-1">Nền tảng Quản lý Vận hành & Ngân sách • <span class="text-blue-700 font-medium">vanhue.id.vn</span></p>
+      </div>
+      <form id="loginForm" class="space-y-4">
+        <div>
+          <label class="block text-sm font-medium text-slate-700 mb-1">Email đăng nhập được cấp quyền</label>
+          <input type="email" id="loginEmail" required placeholder="vd: huechau86@gmail.com"
+            class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-800 focus:border-blue-800 outline-none text-sm" />
+        </div>
+        <button type="submit" id="loginBtn"
+          class="w-full py-3 bg-blue-900 hover:bg-blue-800 text-white font-semibold rounded-xl shadow transition flex items-center justify-center gap-2">
+          <span>Đăng nhập hệ thống</span>
+        </button>
+      </form>
+      <div id="loginError" class="hidden mt-4 p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs text-center"></div>
+      <div class="mt-6 pt-4 border-t border-slate-100 text-center text-xs text-slate-400">
+        Kết nối trực tiếp dữ liệu thời gian thực với <strong class="text-slate-600">NguyenHue_Ops_MasterDB</strong>
+      </div>
+    </div>
+  </div>
+
+  <!-- GIAO DIỆN CHÍNH ỨNG DỤNG -->
+  <div id="appScreen" class="hidden min-h-screen flex flex-col">
+    <!-- HEADER -->
+    <header class="bg-blue-950 text-white sticky top-0 z-30 shadow-md">
+      <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-xl bg-blue-600 flex items-center justify-center font-bold text-lg">NH</div>
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="font-bold text-base tracking-tight">NguyenHue Ops</span>
+              <span id="roleBadge" class="text-[11px] px-2 py-0.5 rounded-full bg-amber-400 text-slate-950 font-semibold">Admin</span>
+            </div>
+            <p class="text-[11px] text-blue-200" id="userInfoText">Đang tải thông tin...</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 flex-wrap">
+          <!-- Bộ chọn Dự án -->
+          <select id="projectSelect" onchange="onFilterChange()"
+            class="bg-blue-900 text-white text-xs font-medium px-3 py-2 rounded-lg border border-blue-700 outline-none">
+            <option value="ALL">Tất cả Dự án</option>
+          </select>
+
+          <button onclick="refreshData()" title="Làm mới dữ liệu"
+            class="px-3 py-2 rounded-lg bg-blue-800 hover:bg-blue-700 text-xs font-medium flex items-center gap-1">
+            <span>↻ Đồng bộ</span>
+          </button>
+          <button onclick="logout()"
+            class="px-3 py-2 rounded-lg bg-red-600/90 hover:bg-red-600 text-xs font-medium">
+            Thoát
+          </button>
+        </div>
+      </div>
+
+      <!-- BỘ LỌC 4 BỘ PHẬN -->
+      <div class="bg-slate-900/90 border-t border-blue-900/60">
+        <div class="max-w-7xl mx-auto px-4 py-2 flex items-center gap-2 overflow-x-auto text-xs">
+          <span class="text-slate-400 shrink-0 font-medium">Bộ phận:</span>
+          <button onclick="setDept('ALL')" data-dept="ALL" class="dept-btn dept-active px-3 py-1.5 rounded-lg shrink-0 transition">Tất cả (4)</button>
+          <button onclick="setDept('Ky_Thuat')" data-dept="Ky_Thuat" class="dept-btn text-slate-300 hover:bg-slate-800 px-3 py-1.5 rounded-lg shrink-0 transition">⚙️ Kỹ thuật</button>
+          <button onclick="setDept('An_Ninh')" data-dept="An_Ninh" class="dept-btn text-slate-300 hover:bg-slate-800 px-3 py-1.5 rounded-lg shrink-0 transition">🛡️ An ninh</button>
+          <button onclick="setDept('Ve_Sinh')" data-dept="Ve_Sinh" class="dept-btn text-slate-300 hover:bg-slate-800 px-3 py-1.5 rounded-lg shrink-0 transition">🧹 Vệ sinh</button>
+          <button onclick="setDept('Dich_Vu')" data-dept="Dich_Vu" class="dept-btn text-slate-300 hover:bg-slate-800 px-3 py-1.5 rounded-lg shrink-0 transition">🛎️ Dịch vụ</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- THANH ĐIỀU HƯỚNG 8 MODULE -->
+    <nav class="bg-white border-b border-slate-200 sticky top-[98px] z-20 shadow-sm">
+      <div class="max-w-7xl mx-auto px-4 py-2 flex items-center gap-1.5 overflow-x-auto text-xs">
+        <button onclick="switchTab('dashboard')" data-tab="dashboard" class="nav-btn tab-active px-3.5 py-2 rounded-lg shrink-0 transition">📊 Tổng quan & Biểu đồ</button>
+        <button onclick="switchTab('checklist')" data-tab="checklist" class="nav-btn text-slate-600 hover:bg-slate-100 px-3.5 py-2 rounded-lg shrink-0 transition">📷 Quét QR & Check ca</button>
+        <button onclick="switchTab('plan')" data-tab="plan" class="nav-btn text-slate-600 hover:bg-slate-100 px-3.5 py-2 rounded-lg shrink-0 transition">📅 Kế hoạch & Định kỳ</button>
+        <button onclick="switchTab('incident')" data-tab="incident" class="nav-btn text-slate-600 hover:bg-slate-100 px-3.5 py-2 rounded-lg shrink-0 transition">🛠️ Sự cố & Sửa chữa</button>
+        <button onclick="switchTab('maint_finance')" data-tab="maint_finance" class="nav-btn text-slate-600 hover:bg-slate-100 px-3.5 py-2 rounded-lg shrink-0 transition">🏗️ Quỹ Bảo trì (2%)</button>
+        <button onclick="switchTab('ops_finance')" data-tab="ops_finance" class="nav-btn text-slate-600 hover:bg-slate-100 px-3.5 py-2 rounded-lg shrink-0 transition">💼 Quỹ Vận hành</button>
+        <button onclick="switchTab('checkpoints')" data-tab="checkpoints" class="nav-btn text-slate-600 hover:bg-slate-100 px-3.5 py-2 rounded-lg shrink-0 transition">📍 Danh mục Điểm QR</button>
+        <button id="adminTabBtn" onclick="switchTab('admin')" data-tab="admin" class="hidden nav-btn text-slate-600 hover:bg-slate-100 px-3.5 py-2 rounded-lg shrink-0 transition">🔐 Quản trị Dự án & User</button>
+      </div>
+    </nav>
+
+    <!-- NỘI DUNG CHÍNH -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 py-6">
+      <div id="loadingBanner" class="hidden mb-4 p-3 rounded-xl bg-blue-50 border border-blue-200 text-blue-800 text-xs font-medium flex items-center justify-between">
+        <span>⏳ Đang đồng bộ dữ liệu thời gian thực từ Google Sheets...</span>
+      </div>
+
+      <!-- TAB 1: DASHBOARD -->
+      <section id="tab-dashboard" class="tab-panel space-y-6">
+        <div class="grid grid-cols-2 lg:grid-cols-6 gap-3">
+          <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+            <p class="text-[11px] font-medium text-slate-500 uppercase">Lượt Check ca</p>
+            <p id="kpiChecklist" class="text-2xl font-bold text-slate-900 mt-1">0</p>
+          </div>
+          <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+            <p class="text-[11px] font-medium text-slate-500 uppercase">Kế hoạch năm</p>
+            <p id="kpiPlan" class="text-2xl font-bold text-blue-800 mt-1">0</p>
+          </div>
+          <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+            <p class="text-[11px] font-medium text-slate-500 uppercase">Sự cố đang xử lý</p>
+            <p id="kpiIncident" class="text-2xl font-bold text-red-600 mt-1">0</p>
+          </div>
+          <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+            <p class="text-[11px] font-medium text-slate-500 uppercase">Số dư Quỹ Bảo trì</p>
+            <p id="kpiMaintBal" class="text-lg font-bold text-emerald-700 mt-1">0 ₫</p>
+          </div>
+          <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+            <p class="text-[11px] font-medium text-slate-500 uppercase">Số dư Quỹ Vận hành</p>
+            <p id="kpiOpsBal" class="text-lg font-bold text-indigo-700 mt-1">0 ₫</p>
+          </div>
+          <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+            <p class="text-[11px] font-medium text-slate-500 uppercase">Tổng đã giải ngân</p>
+            <p id="kpiTotalSpent" class="text-lg font-bold text-amber-700 mt-1">0 ₫</p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+            <h3 class="font-bold text-sm text-slate-800 mb-3">Tiến độ Công việc Vận hành</h3>
+            <div class="h-64"><canvas id="workChart"></canvas></div>
+          </div>
+          <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+            <h3 class="font-bold text-sm text-slate-800 mb-3">Đối chiếu Ngân sách 2 Quỹ (Dự toán vs. Đã chi)</h3>
+            <div class="h-64"><canvas id="budgetChart"></canvas></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: QUÉT QR & CHECKLIST CA -->
+      <section id="tab-checklist" class="tab-panel hidden space-y-6">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+            <div class="flex items-center justify-between">
+              <h3 class="font-bold text-base text-slate-900">Ghi nhận Kiểm tra Ca trực</h3>
+              <button type="button" onclick="toggleQrScanner()" class="px-3 py-1.5 bg-blue-900 text-white text-xs font-semibold rounded-lg hover:bg-blue-800">
+                📷 Quét mã QR
+              </button>
+            </div>
+            <div id="qrReaderBox" class="hidden rounded-xl overflow-hidden border border-slate-300">
+              <div id="qrReader" class="w-full"></div>
+              <button type="button" onclick="stopQrScanner()" class="w-full py-2 bg-slate-800 text-white text-xs">Đóng Camera</button>
+            </div>
+
+            <form id="checklistForm" class="space-y-3 text-xs">
+              <div>
+                <label class="font-semibold text-slate-700 block mb-1">Điểm kiểm tra (Checkpoint)</label>
+                <select id="chkCheckpoint" required onchange="onCheckpointSelect()" class="w-full p-2.5 rounded-lg border border-slate-300 bg-white"></select>
+                <p id="chkStandardHint" class="text-[11px] text-blue-700 mt-1"></p>
+              </div>
+              <div class="grid grid-cols-2 gap-2">
+                <div>
+                  <label class="font-semibold text-slate-700 block mb-1">Ca trực</label>
+                  <select id="chkShift" class="w-full p-2.5 rounded-lg border border-slate-300 bg-white">
+                    <option value="Ca 1">Ca 1 (06:00 - 14:00)</option>
+                    <option value="Ca 2">Ca 2 (14:00 - 22:00)</option>
+                    <option value="Ca 3">Ca 3 (22:00 - 06:00)</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="font-semibold text-slate-700 block mb-1">Kết quả đo / Trạng thái</label>
+                  <input type="text" id="chkValue" required oninput="evaluateThreshold()" placeholder="VD: 382 hoặc Đạt" class="w-full p-2.5 rounded-lg border border-slate-300" />
+                </div>
+              </div>
+              <div class="grid grid-cols-2 gap-2">
+                <div>
+                  <label class="font-semibold text-slate-700 block mb-1">Đánh giá tự động</label>
+                  <select id="chkStatus" class="w-full p-2.5 rounded-lg border border-slate-300 bg-white font-semibold">
+                    <option value="Bình thường">✅ Bình thường</option>
+                    <option value="Bất thường">🚨 Bất thường</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="font-semibold text-slate-700 block mb-1">Tọa độ GPS hiện trường</label>
+                  <div class="flex gap-1">
+                    <input type="text" id="chkGps" readonly placeholder="Chưa lấy GPS" class="w-full p-2.5 rounded-lg border border-slate-200 bg-slate-50 text-[11px]" />
+                    <button type="button" onclick="getGpsLocation()" class="px-2.5 bg-slate-800 text-white rounded-lg shrink-0">📍</button>
+                  </div>
+                </div>
+              </div>
+              <div>
+                <label class="font-semibold text-slate-700 block mb-1">Chụp ảnh thực tế tại hiện trường (Camera trực tiếp)</label>
+                <input type="file" id="chkPhoto" accept="image/*" capture="environment" class="w-full text-xs file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-blue-50 file:text-blue-800 file:font-semibold" />
+              </div>
+              <div>
+                <label class="font-semibold text-slate-700 block mb-1">Ghi chú hiện trường</label>
+                <textarea id="chkNote" rows="2" placeholder="Nhập ghi chú chi tiết..." class="w-full p-2.5 rounded-lg border border-slate-300"></textarea>
+              </div>
+              <button type="submit" class="w-full py-3 bg-blue-900 hover:bg-blue-800 text-white font-semibold rounded-xl shadow">
+                Lưu kết quả Check ca
+              </button>
+            </form>
+          </div>
+
+          <div class="lg:col-span-2 bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="font-bold text-base text-slate-900">Nhật ký Kiểm tra Hằng ngày</h3>
+              <button onclick="exportTableCsv('Daily_Checklist')" class="px-3 py-1.5 bg-emerald-700 text-white text-xs font-semibold rounded-lg">⬇ Xuất CSV</button>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse text-xs">
+                <thead>
+                  <tr class="bg-slate-100 text-slate-700 border-b border-slate-200">
+                    <th class="p-2.5">Thời gian</th>
+                    <th class="p-2.5">Bộ phận</th>
+                    <th class="p-2.5">Điểm QR</th>
+                    <th class="p-2.5">Kết quả</th>
+                    <th class="p-2.5">Đánh giá</th>
+                    <th class="p-2.5">Người kiểm tra</th>
+                  </tr>
+                </thead>
+                <tbody id="checklistTableBody" class="divide-y divide-slate-100"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: KẾ HOẠCH & ĐỊNH KỲ -->
+      <section id="tab-plan" class="tab-panel hidden space-y-6">
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="font-bold text-base text-slate-900">Kế hoạch Vận hành & Bảo trì Định kỳ</h3>
+            <button onclick="exportTableCsv('Operation_Plan')" class="px-3 py-1.5 bg-emerald-700 text-white text-xs font-semibold rounded-lg">⬇ Xuất CSV</button>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="bg-slate-100 text-slate-700 border-b border-slate-200">
+                  <th class="p-2.5">Mã KH</th>
+                  <th class="p-2.5">Bộ phận</th>
+                  <th class="p-2.5">Hệ thống</th>
+                  <th class="p-2.5">Nội dung kế hoạch</th>
+                  <th class="p-2.5">Tần suất</th>
+                  <th class="p-2.5">Đơn vị thực hiện</th>
+                  <th class="p-2.5">Ngày dự kiến</th>
+                  <th class="p-2.5">Trạng thái</th>
+                </tr>
+              </thead>
+              <tbody id="planTableBody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="font-bold text-base text-slate-900">Nhật ký Nghiệm thu Công việc Định kỳ</h3>
+            <button onclick="exportTableCsv('Routine_Log')" class="px-3 py-1.5 bg-emerald-700 text-white text-xs font-semibold rounded-lg">⬇ Xuất CSV</button>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="bg-slate-100 text-slate-700 border-b border-slate-200">
+                  <th class="p-2.5">Mã Nhật ký</th>
+                  <th class="p-2.5">Bộ phận</th>
+                  <th class="p-2.5">Ngày thực hiện</th>
+                  <th class="p-2.5">Đơn vị / KTV</th>
+                  <th class="p-2.5">Nội dung đã làm</th>
+                  <th class="p-2.5">Kết quả nghiệm thu</th>
+                </tr>
+              </thead>
+              <tbody id="routineTableBody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: SỰ CỐ & SỬA CHỮA -->
+      <section id="tab-incident" class="tab-panel hidden space-y-6">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+            <h3 class="font-bold text-base text-slate-900 mb-3">Báo cáo Sự cố & Sửa chữa Mới</h3>
+            <form id="incidentForm" class="space-y-3 text-xs">
+              <div>
+                <label class="font-semibold text-slate-700 block mb-1">Bộ phận phụ trách</label>
+                <select id="incDept" class="w-full p-2.5 rounded-lg border border-slate-300 bg-white">
+                  <option value="Ky_Thuat">Kỹ thuật</option>
+                  <option value="An_Ninh">An ninh</option>
+                  <option value="Ve_Sinh">Vệ sinh</option>
+                  <option value="Dich_Vu">Dịch vụ</option>
+                </select>
+              </div>
+              <div>
+                <label class="font-semibold text-slate-700 block mb-1">Điểm QR / Thiết bị liên quan</label>
+                <input type="text" id="incCheckpoint" placeholder="VD: QR-KT-001" class="w-full p-2.5 rounded-lg border border-slate-300" />
+              </div>
+              <div>
+                <label class="font-semibold text-slate-700 block mb-1">Mô tả sự cố</label>
+                <textarea id="incDesc" required rows="2" placeholder="Mô tả tình trạng hư hỏng/bất thường..." class="w-full p-2.5 rounded-lg border border-slate-300"></textarea>
+              </div>
+              <div>
+                <label class="font-semibold text-slate-700 block mb-1">Biện pháp xử lý</label>
+                <textarea id="incAction" rows="2" placeholder="Phương án khắc phục..." class="w-full p-2.5 rounded-lg border border-slate-300"></textarea>
+              </div>
+              <div class="grid grid-cols-2 gap-2">
+                <div>
+                  <label class="font-semibold text-slate-700 block mb-1">Người phụ trách</label>
+                  <input type="text" id="incOwner" placeholder="Tên KTV/Nhà thầu" class="w-full p-2.5 rounded-lg border border-slate-300" />
+                </div>
+                <div>
+                  <label class="font-semibold text-slate-700 block mb-1">Trạng thái</label>
+                  <select id="incStatus" class="w-full p-2.5 rounded-lg border border-slate-300 bg-white">
+                    <option value="Đang xử lý">Đang xử lý</option>
+                    <option value="Hoàn tất">Hoàn tất</option>
+                  </select>
+                </div>
+              </div>
+              <button type="submit" class="w-full py-3 bg-red-700 hover:bg-red-600 text-white font-semibold rounded-xl shadow">
+                Ghi nhận Phiếu Sự cố
+              </button>
+            </form>
+          </div>
+
+          <div class="lg:col-span-2 bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="font-bold text-base text-slate-900">Danh sách Sự cố & Khắc phục</h3>
+              <button onclick="exportTableCsv('Incident_Repair_Log')" class="px-3 py-1.5 bg-emerald-700 text-white text-xs font-semibold rounded-lg">⬇ Xuất CSV</button>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse text-xs">
+                <thead>
+                  <tr class="bg-slate-100 text-slate-700 border-b border-slate-200">
+                    <th class="p-2.5">Mã SC</th>
+                    <th class="p-2.5">Ngày</th>
+                    <th class="p-2.5">Bộ phận</th>
+                    <th class="p-2.5">Mô tả sự cố</th>
+                    <th class="p-2.5">Biện pháp xử lý</th>
+                    <th class="p-2.5">Trạng thái</th>
+                  </tr>
+                </thead>
+                <tbody id="incidentTableBody" class="divide-y divide-slate-100"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 5: QUỸ BẢO TRÌ (TÁCH RIÊNG) -->
+      <section id="tab-maint_finance" class="tab-panel hidden space-y-6">
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="font-bold text-base text-slate-900">Dự toán Quỹ Bảo trì (Maintenance_Budget)</h3>
+            <button onclick="exportTableCsv('Maintenance_Budget')" class="px-3 py-1.5 bg-emerald-700 text-white text-xs font-semibold rounded-lg">⬇ Xuất Dự toán</button>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="bg-slate-100 text-slate-700 border-b border-slate-200">
+                  <th class="p-2.5">Mã Ngân sách</th>
+                  <th class="p-2.5">Bộ phận</th>
+                  <th class="p-2.5">Hạng mục dự toán</th>
+                  <th class="p-2.5 text-right">Dự toán (VNĐ)</th>
+                  <th class="p-2.5 text-right">Đã chi thực tế</th>
+                  <th class="p-2.5 text-right">Số dư còn lại</th>
+                </tr>
+              </thead>
+              <tbody id="maintBudgetBody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+            <h3 class="font-bold text-base text-slate-900 mb-3">Nhập Chi phí Quỹ Bảo trì</h3>
+            <form id="maintExpForm" class="space-y-3 text-xs">
+              <div>
+                <label class="font-semibold text-slate-700 block mb-1">Hạng mục Dự toán Bảo trì</label>
+                <select id="mExpBudgetId" required class="w-full p-2.5 rounded-lg border border-slate-300 bg-white"></select>
+              </div>
+              <div>
+                <label class="font-semibold text-slate-700 block mb-1">Nội dung chi</label>
+                <input type="text" id="mExpDesc" required placeholder="VD: Thay thế bộ ắc quy ARD thang máy" class="w-full p-2.5 rounded-lg border border-slate-300" />
+              </div>
+              <div class="grid grid-cols-2 gap-2">
+                <div>
+                  <label class="font-semibold text-slate-700 block mb-1">Số tiền thực tế (VNĐ)</label>
+                  <input type="number" id="mExpAmount" required placeholder="VD: 15000000" class="w-full p-2.5 rounded-lg border border-slate-300" />
+                </div>
+                <div>
+                  <label class="font-semibold text-slate-700 block mb-1">Số Tờ trình / HĐ</label>
+                  <input type="text" id="mExpDoc" placeholder="VD: TTr-05/2026" class="w-full p-2.5 rounded-lg border border-slate-300" />
+                </div>
+              </div>
+              <button type="submit" class="w-full py-3 bg-blue-900 hover:bg-blue-800 text-white font-semibold rounded-xl shadow">
+                Lưu Khoản chi Bảo trì
+              </button>
+            </form>
+          </div>
+
+          <div class="lg:col-span-2 bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="font-bold text-base text-slate-900">Nhật ký Chi phí Quỹ Bảo trì (Maintenance_Expenses)</h3>
+              <button onclick="exportTableCsv('Maintenance_Expenses')" class="px-3 py-1.5 bg-emerald-700 text-white text-xs font-semibold rounded-lg">⬇ Xuất Chi phí</button>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse text-xs">
+                <thead>
+                  <tr class="bg-slate-100 text-slate-700 border-b border-slate-200">
+                    <th class="p-2.5">Mã Chi</th>
+                    <th class="p-2.5">Ngày chi</th>
+                    <th class="p-2.5">Mã NS</th>
+                    <th class="p-2.5">Nội dung chi</th>
+                    <th class="p-2.5 text-right">Số tiền</th>
+                    <th class="p-2.5">Trạng thái</th>
+                  </tr>
+                </thead>
+                <tbody id="maintExpBody" class="divide-y divide-slate-100"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 6: QUỸ VẬN HÀNH (TÁCH RIÊNG) -->
+      <section id="tab-ops_finance" class="tab-panel hidden space-y-6">
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="font-bold text-base text-slate-900">Dự toán Quỹ Vận hành (Operations_Budget)</h3>
+            <button onclick="exportTableCsv('Operations_Budget')" class="px-3 py-1.5 bg-emerald-700 text-white text-xs font-semibold rounded-lg">⬇ Xuất Dự toán</button>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="bg-slate-100 text-slate-700 border-b border-slate-200">
+                  <th class="p-2.5">Mã Ngân sách</th>
+                  <th class="p-2.5">Bộ phận</th>
+                  <th class="p-2.5">Hạng mục dự toán</th>
+                  <th class="p-2.5 text-right">Dự toán (VNĐ)</th>
+                  <th class="p-2.5 text-right">Đã chi thực tế</th>
+                  <th class="p-2.5 text-right">Số dư còn lại</th>
+                </tr>
+              </thead>
+              <tbody id="opsBudgetBody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+            <h3 class="font-bold text-base text-slate-900 mb-3">Nhập Chi phí Quỹ Vận hành</h3>
+            <form id="opsExpForm" class="space-y-3 text-xs">
+              <div>
+                <label class="font-semibold text-slate-700 block mb-1">Hạng mục Dự toán Vận hành</label>
+                <select id="oExpBudgetId" required class="w-full p-2.5 rounded-lg border border-slate-300 bg-white"></select>
+              </div>
+              <div>
+                <label class="font-semibold text-slate-700 block mb-1">Nội dung chi</label>
+                <input type="text" id="oExpDesc" required placeholder="VD: Mua vật tư tiêu hao vệ sinh, hóa chất hồ bơi" class="w-full p-2.5 rounded-lg border border-slate-300" />
+              </div>
+              <div class="grid grid-cols-2 gap-2">
+                <div>
+                  <label class="font-semibold text-slate-700 block mb-1">Số tiền thực tế (VNĐ)</label>
+                  <input type="number" id="oExpAmount" required placeholder="VD: 150000" class="w-full p-2.5 rounded-lg border border-slate-300" />
+                </div>
+                <div>
+                  <label class="font-semibold text-slate-700 block mb-1">Số Tờ trình / Phiếu chi</label>
+                  <input type="text" id="oExpDoc" placeholder="VD: TTr-02/2026" class="w-full p-2.5 rounded-lg border border-slate-300" />
+                </div>
+              </div>
+              <button type="submit" class="w-full py-3 bg-indigo-900 hover:bg-indigo-800 text-white font-semibold rounded-xl shadow">
+                Lưu Khoản chi Vận hành
+              </button>
+            </form>
+          </div>
+
+          <div class="lg:col-span-2 bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="font-bold text-base text-slate-900">Nhật ký Chi phí Quỹ Vận hành (Operations_Expenses)</h3>
+              <button onclick="exportTableCsv('Operations_Expenses')" class="px-3 py-1.5 bg-emerald-700 text-white text-xs font-semibold rounded-lg">⬇ Xuất Chi phí</button>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse text-xs">
+                <thead>
+                  <tr class="bg-slate-100 text-slate-700 border-b border-slate-200">
+                    <th class="p-2.5">Mã Chi</th>
+                    <th class="p-2.5">Ngày chi</th>
+                    <th class="p-2.5">Mã NS</th>
+                    <th class="p-2.5">Nội dung chi</th>
+                    <th class="p-2.5 text-right">Số tiền</th>
+                    <th class="p-2.5">Trạng thái</th>
+                  </tr>
+                </thead>
+                <tbody id="opsExpBody" class="divide-y divide-slate-100"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 7: DANH MỤC ĐIỂM QR -->
+      <section id="tab-checkpoints" class="tab-panel hidden space-y-6">
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="font-bold text-base text-slate-900">Danh mục Điểm Kiểm tra & Ngưỡng Chuẩn (Checkpoints)</h3>
+            <button onclick="exportTableCsv('Checkpoints')" class="px-3 py-1.5 bg-emerald-700 text-white text-xs font-semibold rounded-lg">⬇ Xuất Danh mục</button>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="bg-slate-100 text-slate-700 border-b border-slate-200">
+                  <th class="p-2.5">Mã QR</th>
+                  <th class="p-2.5">Bộ phận</th>
+                  <th class="p-2.5">Nhóm hệ thống</th>
+                  <th class="p-2.5">Tên điểm kiểm tra</th>
+                  <th class="p-2.5">Vị trí</th>
+                  <th class="p-2.5">Giá trị chuẩn</th>
+                  <th class="p-2.5">Ngưỡng Min - Max</th>
+                  <th class="p-2.5">Tần suất</th>
+                </tr>
+              </thead>
+              <tbody id="checkpointsTableBody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 8: QUẢN TRỊ SUPER ADMIN -->
+      <section id="tab-admin" class="tab-panel hidden space-y-6">
+        <div class="bg-amber-50 border border-amber-200 p-4 rounded-2xl text-xs text-amber-900">
+          <strong>Chế độ Super Admin (Nguyễn Văn Huệ):</strong> Chỉ tài khoản của bạn mới hiển thị khu vực này để thêm dự án mới, gia hạn gói thuê bao hàng tháng và cấp tài khoản cho đối tác.
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+            <h3 class="font-bold text-base text-slate-900">Danh sách Dự án / Đối tác Thuê</h3>
+            <form id="projectForm" class="grid grid-cols-2 gap-2 text-xs bg-slate-50 p-3 rounded-xl border border-slate-200">
+              <input type="text" id="prjId" required placeholder="Mã DA (VD: PRJ-CHEMTEX)" class="p-2 rounded border border-slate-300" />
+              <input type="text" id="prjName" required placeholder="Tên Dự án" class="p-2 rounded border border-slate-300" />
+              <select id="prjType" class="p-2 rounded border border-slate-300 bg-white">
+                <option value="Toa_Nha">Tòa nhà / Chung cư</option>
+                <option value="Nha_May">Nhà máy / KCN</option>
+                <option value="Khach_San">Khách sạn / Resort</option>
+              </select>
+              <input type="text" id="prjAddress" placeholder="Địa chỉ" class="p-2 rounded border border-slate-300" />
+              <button type="submit" class="col-span-2 py-2 bg-blue-900 text-white font-semibold rounded-lg">+ Thêm Dự án Mới</button>
+            </form>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse text-xs">
+                <thead>
+                  <tr class="bg-slate-100 border-b">
+                    <th class="p-2">Mã DA</th>
+                    <th class="p-2">Tên Dự án</th>
+                    <th class="p-2">Loại hình</th>
+                    <th class="p-2">Trạng thái</th>
+                  </tr>
+                </thead>
+                <tbody id="projectsTableBody" class="divide-y"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+            <h3 class="font-bold text-base text-slate-900">Phân quyền Người dùng (Users)</h3>
+            <form id="userForm" class="grid grid-cols-2 gap-2 text-xs bg-slate-50 p-3 rounded-xl border border-slate-200">
+              <input type="email" id="usrEmail" required placeholder="Email người dùng" class="p-2 rounded border border-slate-300" />
+              <input type="text" id="usrName" required placeholder="Họ và tên" class="p-2 rounded border border-slate-300" />
+              <select id="usrRole" class="p-2 rounded border border-slate-300 bg-white">
+                <option value="Partner_Admin">Partner_Admin (Trưởng BQL)</option>
+                <option value="Staff">Staff (Nhân viên hiện trường)</option>
+              </select>
+              <input type="text" id="usrProject" required placeholder="Mã Dự án (VD: PRJ-ASCENTIA)" class="p-2 rounded border border-slate-300" />
+              <select id="usrDept" class="p-2 rounded border border-slate-300 bg-white">
+                <option value="ALL">Tất cả bộ phận (ALL)</option>
+                <option value="Ky_Thuat">Kỹ thuật</option>
+                <option value="An_Ninh">An ninh</option>
+                <option value="Ve_Sinh">Vệ sinh</option>
+                <option value="Dich_Vu">Dịch vụ</option>
+              </select>
+              <button type="submit" class="py-2 bg-emerald-700 text-white font-semibold rounded-lg">+ Cấp tài khoản</button>
+            </form>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse text-xs">
+                <thead>
+                  <tr class="bg-slate-100 border-b">
+                    <th class="p-2">Email</th>
+                    <th class="p-2">Họ tên</th>
+                    <th class="p-2">Vai trò</th>
+                    <th class="p-2">Dự án / Bộ phận</th>
+                  </tr>
+                </thead>
+                <tbody id="usersTableBody" class="divide-y"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    // KẾT NỐI TRỰC TIẾP VỚI GOOGLE APPS SCRIPT CỦA NGUYEN HUE OPS
+    const API_URL = "https://script.google.com/macros/s/AKfycbyQvCXoaojXq7cnqqP-rnmioraz-abyqKurZSEGzXp0q3-us7z-szq5GRTy0mvVRtJzvA/exec";
+
+    let currentUser = null;
+    let db = {};
+    let selectedProject = "ALL";
+    let selectedDept = "ALL";
+    let html5QrCode = null;
+    let workChartInstance = null;
+    let budgetChartInstance = null;
+
+    // Tự động đăng nhập nếu đã lưu phiên
+    window.addEventListener("DOMContentLoaded", () => {
+      const savedEmail = localStorage.getItem("nh_ops_email");
+      const urlParams = new URLSearchParams(window.location.search);
+      const qrParam = urlParams.get("qr");
+      if (qrParam) sessionStorage.setItem("pending_qr", qrParam);
+
+      if (savedEmail) {
+        document.getElementById("loginEmail").value = savedEmail;
+        authenticateUser(savedEmail);
+      }
+    });
+
+    document.getElementById("loginForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const email = document.getElementById("loginEmail").value.trim();
+      authenticateUser(email);
+    });
+
+    async function authenticateUser(email) {
+      const btn = document.getElementById("loginBtn");
+      const errBox = document.getElementById("loginError");
+      btn.disabled = true;
+      btn.innerHTML = "⏳ Đang kết nối dữ liệu...";
+      errBox.classList.add("hidden");
+
+      try {
+        const res = await fetch(`${API_URL}?action=getAllData&email=${encodeURIComponent(email)}`);
+        const data = await res.json();
+
+        if (data.status !== "ok") {
+          throw new Error(data.message || "Không thể đăng nhập.");
+        }
+
+        currentUser = data.user;
+        db = data.tables || {};
+        localStorage.setItem("nh_ops_email", email);
+
+        document.getElementById("loginScreen").classList.add("hidden");
+        document.getElementById("appScreen").classList.remove("hidden");
+
+        setupUserInterface();
+        renderAllViews();
+
+        const pendingQr = sessionStorage.getItem("pending_qr");
+        if (pendingQr) {
+          sessionStorage.removeItem("pending_qr");
+          switchTab("checklist");
+          const sel = document.getElementById("chkCheckpoint");
+          if ([...sel.options].some(o => o.value === pendingQr)) {
+            sel.value = pendingQr;
+            onCheckpointSelect();
+          }
+        }
+      } catch (err) {
+        errBox.textContent = err.message;
+        errBox.classList.remove("hidden");
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = "<span>Đăng nhập hệ thống</span>";
+      }
+    }
+
+    async function refreshData() {
+      if (!currentUser) return;
+      document.getElementById("loadingBanner").classList.remove("hidden");
+      await authenticateUser(currentUser.Email);
+      document.getElementById("loadingBanner").classList.add("hidden");
+    }
+
+    function logout() {
+      localStorage.removeItem("nh_ops_email");
+      location.reload();
+    }
+
+    function setupUserInterface() {
+      document.getElementById("roleBadge").textContent = currentUser.Role;
+      document.getElementById("userInfoText").textContent = `${currentUser.Ho_Ten} (${currentUser.Email})`;
+
+      if (currentUser.Role === "Super_Admin") {
+        document.getElementById("adminTabBtn").classList.remove("hidden");
+      } else {
+        document.getElementById("adminTabBtn").classList.add("hidden");
+      }
+
+      const prjSelect = document.getElementById("projectSelect");
+      const projects = db.Projects || [];
+      prjSelect.innerHTML = currentUser.Role === "Super_Admin"
+        ? `<option value="ALL">Tất cả Dự án (${projects.length})</option>`
+        : "";
+      projects.forEach(p => {
+        prjSelect.innerHTML += `<option value="${p.Project_ID}">${p.Ten_Du_An} (${p.Project_ID})</option>`;
+      });
+      selectedProject = prjSelect.value;
+    }
+
+    function onFilterChange() {
+      selectedProject = document.getElementById("projectSelect").value;
+      renderAllViews();
+    }
+
+    function setDept(dept) {
+      selectedDept = dept;
+      document.querySelectorAll(".dept-btn").forEach(b => {
+        if (b.dataset.dept === dept) {
+          b.classList.add("dept-active");
+          b.classList.remove("text-slate-300");
+        } else {
+          b.classList.remove("dept-active");
+          b.classList.add("text-slate-300");
+        }
+      });
+      renderAllViews();
+    }
+
+    function switchTab(tabId) {
+      document.querySelectorAll(".tab-panel").forEach(p => p.classList.add("hidden"));
+      document.getElementById(`tab-${tabId}`).classList.remove("hidden");
+      document.querySelectorAll(".nav-btn").forEach(b => {
+        if (b.dataset.tab === tabId) {
+          b.classList.add("tab-active");
+          b.classList.remove("text-slate-600");
+        } else {
+          b.classList.remove("tab-active");
+          b.classList.add("text-slate-600");
+        }
+      });
+    }
+
+    function filterRows(rows) {
+      return (rows || []).filter(r => {
+        const matchPrj = selectedProject === "ALL" || r.Project_ID === selectedProject;
+        const matchDept = selectedDept === "ALL" || !r.Bo_Phan || r.Bo_Phan === selectedDept;
+        return matchPrj && matchDept;
+      });
+    }
+
+    function formatVND(num) {
+      return Number(num || 0).toLocaleString("vi-VN") + " ₫";
+    }
+
+    function renderAllViews() {
+      const checklists = filterRows(db.Daily_Checklist);
+      const plans = filterRows(db.Operation_Plan);
+      const routines = filterRows(db.Routine_Log);
+      const incidents = filterRows(db.Incident_Repair_Log);
+      const checkpoints = filterRows(db.Checkpoints);
+      const maintBudgets = filterRows(db.Maintenance_Budget);
+      const opsBudgets = filterRows(db.Operations_Budget);
+      const maintExps = filterRows(db.Maintenance_Expenses);
+      const opsExps = filterRows(db.Operations_Expenses);
+
+      // KPIs
+      document.getElementById("kpiChecklist").textContent = checklists.length;
+      document.getElementById("kpiPlan").textContent = plans.length;
+      const openInc = incidents.filter(i => i.Trang_Thai !== "Hoàn tất").length;
+      document.getElementById("kpiIncident").textContent = openInc;
+
+      const maintTotal = maintBudgets.reduce((s, r) => s + Number(r.So_Tien_Du_Toan || 0), 0);
+      const maintSpent = maintExps.filter(e => e.Trang_Thai_Duyet === "Đã duyệt").reduce((s, r) => s + Number(r.So_Tien_Thuc_Te || 0), 0);
+      const opsTotal = opsBudgets.reduce((s, r) => s + Number(r.So_Tien_Du_Toan || 0), 0);
+      const opsSpent = opsExps.filter(e => e.Trang_Thai_Duyet === "Đã duyệt").reduce((s, r) => s + Number(r.So_Tien_Thuc_Te || 0), 0);
+
+      document.getElementById("kpiMaintBal").textContent = formatVND(maintTotal - maintSpent);
+      document.getElementById("kpiOpsBal").textContent = formatVND(opsTotal - opsSpent);
+      document.getElementById("kpiTotalSpent").textContent = formatVND(maintSpent + opsSpent);
+
+      // Render Charts
+      renderCharts(checklists, plans, incidents, maintTotal, maintSpent, opsTotal, opsSpent);
+
+      // Dropdown Checkpoints
+      const chkSel = document.getElementById("chkCheckpoint");
+      chkSel.innerHTML = checkpoints.map(c => `<option value="${c.Checkpoint_ID}">${c.Checkpoint_ID} - ${c.Ten_Diem_Kiem_Tra} (${c.Bo_Phan})</option>`).join("");
+      onCheckpointSelect();
+
+      // Table Daily_Checklist
+      document.getElementById("checklistTableBody").innerHTML = checklists.slice().reverse().map(r => `
+        <tr>
+          <td class="p-2.5">${r.Ngay_Gio || ""}</td>
+          <td class="p-2.5 font-medium">${r.Bo_Phan || ""}</td>
+          <td class="p-2.5 font-mono text-blue-800">${r.Checkpoint_ID || ""}</td>
+          <td class="p-2.5 font-semibold">${r.Ket_Qua_Do || ""}</td>
+          <td class="p-2.5"><span class="px-2 py-0.5 rounded-full text-[11px] font-semibold ${r.Danh_Gia === 'Bất thường' ? 'bg-red-100 text-red-700' : 'bg-emerald-100 text-emerald-700'}">${r.Danh_Gia || ""}</span></td>
+          <td class="p-2.5 text-slate-500">${r.Nguoi_Kiem_Tra || ""}</td>
+        </tr>
+      `).join("");
+
+      // Table Operation_Plan
+      document.getElementById("planTableBody").innerHTML = plans.map(r => `
+        <tr>
+          <td class="p-2.5 font-mono">${r.Plan_ID || ""}</td>
+          <td class="p-2.5">${r.Bo_Phan || ""}</td>
+          <td class="p-2.5 font-medium">${r.Nhom_He_Thong || ""}</td>
+          <td class="p-2.5">${r.Noi_Dung_Ke_Hoach || ""}</td>
+          <td class="p-2.5">${r.Tan_Suat || ""}</td>
+          <td class="p-2.5">${r.Don_Vi_Thuc_Hien || ""}</td>
+          <td class="p-2.5">${String(r.Ngay_Du_Kien || "").slice(0,10)}</td>
+          <td class="p-2.5"><span class="px-2 py-0.5 rounded bg-blue-50 text-blue-800 font-semibold">${r.Trang_Thai_Ke_Hoach || ""}</span></td>
+        </tr>
+      `).join("");
+
+      // Table Routine_Log
+      document.getElementById("routineTableBody").innerHTML = routines.map(r => `
+        <tr>
+          <td class="p-2.5 font-mono">${r.Routine_ID || ""}</td>
+          <td class="p-2.5">${r.Bo_Phan || ""}</td>
+          <td class="p-2.5">${String(r.Ngay_Thuc_Hien || "").slice(0,10)}</td>
+          <td class="p-2.5">${r.Don_Vi_Hoac_KTV || ""}</td>
+          <td class="p-2.5">${r.Noi_Dung_Da_Lam || ""}</td>
+          <td class="p-2.5 text-emerald-700 font-semibold">${r.Ket_Qua_Nghiem_Thu || ""}</td>
+        </tr>
+      `).join("");
+
+      // Table Incident_Repair_Log
+      document.getElementById("incidentTableBody").innerHTML = incidents.slice().reverse().map(r => `
+        <tr>
+          <td class="p-2.5 font-mono">${r.Incident_ID || ""}</td>
+          <td class="p-2.5">${String(r.Ngay_Phat_Hien || "").slice(0,10)}</td>
+          <td class="p-2.5">${r.Bo_Phan || ""}</td>
+          <td class="p-2.5 font-medium">${r.Mo_Ta_Su_Co || ""}</td>
+          <td class="p-2.5">${r.Bien_Phap_Xu_Ly || ""}</td>
+          <td class="p-2.5"><span class="px-2 py-0.5 rounded-full text-[11px] font-semibold ${r.Trang_Thai === 'Hoàn tất' ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-800'}">${r.Trang_Thai || ""}</span></td>
+        </tr>
+      `).join("");
+
+      // Maintenance Finance
+      document.getElementById("maintBudgetBody").innerHTML = maintBudgets.map(r => {
+        const spent = maintExps.filter(e => e.Budget_ID === r.Budget_ID && e.Trang_Thai_Duyet === "Đã duyệt").reduce((s, e) => s + Number(e.So_Tien_Thuc_Te || 0), 0);
+        const est = Number(r.So_Tien_Du_Toan || 0);
+        return `<tr>
+          <td class="p-2.5 font-mono font-semibold">${r.Budget_ID}</td>
+          <td class="p-2.5">${r.Bo_Phan}</td>
+          <td class="p-2.5">${r.Ten_Hang_Muc_Du_Toan}</td>
+          <td class="p-2.5 text-right font-medium">${formatVND(est)}</td>
+          <td class="p-2.5 text-right text-red-600">${formatVND(spent)}</td>
+          <td class="p-2.5 text-right text-emerald-700 font-bold">${formatVND(est - spent)}</td>
+        </tr>`;
+      }).join("");
+
+      document.getElementById("mExpBudgetId").innerHTML = maintBudgets.map(r => `<option value="${r.Budget_ID}">${r.Budget_ID} - ${r.Ten_Hang_Muc_Du_Toan}</option>`).join("");
+      document.getElementById("maintExpBody").innerHTML = maintExps.slice().reverse().map(r => `
+        <tr>
+          <td class="p-2.5 font-mono">${r.Expense_ID}</td>
+          <td class="p-2.5">${String(r.Ngay_Chi || "").slice(0,10)}</td>
+          <td class="p-2.5 font-mono text-blue-800">${r.Budget_ID}</td>
+          <td class="p-2.5">${r.Noi_Dung_Chi}</td>
+          <td class="p-2.5 text-right font-semibold">${formatVND(r.So_Tien_Thuc_Te)}</td>
+          <td class="p-2.5"><span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[11px] font-semibold">${r.Trang_Thai_Duyet}</span></td>
+        </tr>
+      `).join("");
+
+      // Operations Finance
+      document.getElementById("opsBudgetBody").innerHTML = opsBudgets.map(r => {
+        const spent = opsExps.filter(e => e.Budget_ID === r.Budget_ID && e.Trang_Thai_Duyet === "Đã duyệt").reduce((s, e) => s + Number(e.So_Tien_Thuc_Te || 0), 0);
+        const est = Number(r.So_Tien_Du_Toan || 0);
+        return `<tr>
+          <td class="p-2.5 font-mono font-semibold">${r.Budget_ID}</td>
+          <td class="p-2.5">${r.Bo_Phan}</td>
+          <td class="p-2.5">${r.Ten_Hang_Muc_Du_Toan}</td>
+          <td class="p-2.5 text-right font-medium">${formatVND(est)}</td>
+          <td class="p-2.5 text-right text-red-600">${formatVND(spent)}</td>
+          <td class="p-2.5 text-right text-indigo-700 font-bold">${formatVND(est - spent)}</td>
+        </tr>`;
+      }).join("");
+
+      document.getElementById("oExpBudgetId").innerHTML = opsBudgets.map(r => `<option value="${r.Budget_ID}">${r.Budget_ID} - ${r.Ten_Hang_Muc_Du_Toan}</option>`).join("");
+      document.getElementById("opsExpBody").innerHTML = opsExps.slice().reverse().map(r => `
+        <tr>
+          <td class="p-2.5 font-mono">${r.Expense_ID}</td>
+          <td class="p-2.5">${String(r.Ngay_Chi || "").slice(0,10)}</td>
+          <td class="p-2.5 font-mono text-indigo-800">${r.Budget_ID}</td>
+          <td class="p-2.5">${r.Noi_Dung_Chi}</td>
+          <td class="p-2.5 text-right font-semibold">${formatVND(r.So_Tien_Thuc_Te)}</td>
+          <td class="p-2.5"><span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[11px] font-semibold">${r.Trang_Thai_Duyet}</span></td>
+        </tr>
+      `).join("");
+
+      // Checkpoints Table
+      document.getElementById("checkpointsTableBody").innerHTML = checkpoints.map(c => `
+        <tr>
+          <td class="p-2.5 font-mono font-bold text-blue-900">${c.Checkpoint_ID}</td>
+          <td class="p-2.5">${c.Bo_Phan}</td>
+          <td class="p-2.5">${c.Nhom_He_Thong}</td>
+          <td class="p-2.5 font-medium">${c.Ten_Diem_Kiem_Tra}</td>
+          <td class="p-2.5">${c.Vi_Tri}</td>
+          <td class="p-2.5">${c.Gia_Tri_Chuan} ${c.Don_Vi_Do || ""}</td>
+          <td class="p-2.5">${c.Nguong_Min !== "" ? `${c.Nguong_Min} - ${c.Nguong_Max}` : "-"}</td>
+          <td class="p-2.5">${c.Tan_Suat_Check}</td>
+        </tr>
+      `).join("");
+
+      // Admin Tables
+      if (currentUser.Role === "Super_Admin") {
+        document.getElementById("projectsTableBody").innerHTML = (db.Projects || []).map(p => `
+          <tr>
+            <td class="p-2 font-mono font-bold">${p.Project_ID}</td>
+            <td class="p-2">${p.Ten_Du_An}</td>
+            <td class="p-2">${p.Loai_Hinh}</td>
+            <td class="p-2"><span class="px-2 py-0.5 bg-emerald-100 text-emerald-800 rounded">${p.Trang_Thai_Goi}</span></td>
+          </tr>
+        `).join("");
+
+        document.getElementById("usersTableBody").innerHTML = (db.Users || []).map(u => `
+          <tr>
+            <td class="p-2">${u.Email}</td>
+            <td class="p-2">${u.Ho_Ten}</td>
+            <td class="p-2 font-semibold">${u.Role}</td>
+            <td class="p-2">${u.Project_ID} / ${u.Bo_Phan}</td>
+          </tr>
+        `).join("");
+      }
+    }
+
+    function renderCharts(checklists, plans, incidents, maintTotal, maintSpent, opsTotal, opsSpent) {
+      const normalCnt = checklists.filter(c => c.Danh_Gia === "Bình thường").length;
+      const abnormalCnt = checklists.filter(c => c.Danh_Gia === "Bất thường").length;
+      const planPending = plans.filter(p => p.Trang_Thai_Ke_Hoach !== "Hoàn thành").length;
+      const planDone = plans.filter(p => p.Trang_Thai_Ke_Hoach === "Hoàn thành").length;
+      const incOpen = incidents.filter(i => i.Trang_Thai !== "Hoàn tất").length;
+      const incDone = incidents.filter(i => i.Trang_Thai === "Hoàn tất").length;
+
+      if (workChartInstance) workChartInstance.destroy();
+      workChartInstance = new Chart(document.getElementById("workChart"), {
+        type: "bar",
+        data: {
+          labels: ["Check Đạt", "Check Lỗi", "KH Chờ", "KH Xong", "Sự cố Mở", "Sự cố Đóng"],
+          datasets: [{
+            label: "Số lượng công việc",
+            data: [normalCnt, abnormalCnt, planPending, planDone, incOpen, incDone],
+            backgroundColor: ["#16a34a", "#dc2626", "#2563eb", "#0d9488", "#f59e0b", "#475569"],
+            borderRadius: 6
+          }]
+        },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
+      });
+
+      if (budgetChartInstance) budgetChartInstance.destroy();
+      budgetChartInstance = new Chart(document.getElementById("budgetChart"), {
+        type: "bar",
+        data: {
+          labels: ["Quỹ Bảo trì (2%)", "Quỹ Vận hành"],
+          datasets: [
+            { label: "Dự toán năm", data: [maintTotal, opsTotal], backgroundColor: "#1e3a8a", borderRadius: 6 },
+            { label: "Đã chi thực tế", data: [maintSpent, opsSpent], backgroundColor: "#dc2626", borderRadius: 6 },
+            { label: "Số dư còn lại", data: [maintTotal - maintSpent, opsTotal - opsSpent], backgroundColor: "#16a34a", borderRadius: 6 }
+          ]
+        },
+        options: { responsive: true, maintainAspectRatio: false }
+      });
+    }
+
+    // Logic kiểm tra ngưỡng cảnh báo tự động
+    function onCheckpointSelect() {
+      const id = document.getElementById("chkCheckpoint").value;
+      const cp = (db.Checkpoints || []).find(c => c.Checkpoint_ID === id);
+      const hint = document.getElementById("chkStandardHint");
+      if (!cp) { hint.textContent = ""; return; }
+      if (cp.Nguong_Min !== "" && cp.Nguong_Max !== "") {
+        hint.textContent = `Chuẩn: ${cp.Gia_Tri_Chuan} ${cp.Don_Vi_Do} (Ngưỡng cho phép: ${cp.Nguong_Min} - ${cp.Nguong_Max})`;
+      } else {
+        hint.textContent = `Tiêu chuẩn: ${cp.Gia_Tri_Chuan}`;
+      }
+    }
+
+    function evaluateThreshold() {
+      const id = document.getElementById("chkCheckpoint").value;
+      const cp = (db.Checkpoints || []).find(c => c.Checkpoint_ID === id);
+      const val = parseFloat(document.getElementById("chkValue").value);
+      const statusSel = document.getElementById("chkStatus");
+      if (cp && !isNaN(val) && cp.Nguong_Min !== "" && cp.Nguong_Max !== "") {
+        if (val < Number(cp.Nguong_Min) || val > Number(cp.Nguong_Max)) {
+          statusSel.value = "Bất thường";
+        } else {
+          statusSel.value = "Bình thường";
+        }
+      }
+    }
+
+    function getGpsLocation() {
+      const gpsInput = document.getElementById("chkGps");
+      if (!navigator.geolocation) {
+        alert("Trình duyệt không hỗ trợ GPS.");
+        return;
+      }
+      gpsInput.value = "Đang định vị...";
+      navigator.geolocation.getCurrentPosition(
+        pos => { gpsInput.value = `${pos.coords.latitude.toFixed(5)}, ${pos.coords.longitude.toFixed(5)}`; },
+        () => { gpsInput.value = "Không lấy được GPS"; }
+      );
+    }
+
+    function toggleQrScanner() {
+      const box = document.getElementById("qrReaderBox");
+      if (!box.classList.contains("hidden")) { stopQrScanner(); return; }
+      box.classList.remove("hidden");
+      html5QrCode = new Html5Qrcode("qrReader");
+      html5QrCode.start(
+        { facingMode: "environment" },
+        { fps: 10, qrbox: 220 },
+        (decodedText) => {
+          let code = decodedText;
+          if (decodedText.includes("qr=")) {
+            code = new URL(decodedText).searchParams.get("qr") || decodedText;
+          }
+          const sel = document.getElementById("chkCheckpoint");
+          if ([...sel.options].some(o => o.value === code)) {
+            sel.value = code;
+            onCheckpointSelect();
+            alert("Đã nhận diện điểm kiểm tra: " + code);
+          } else {
+            alert("Mã QR quét được: " + code);
+          }
+          stopQrScanner();
+        }
+      ).catch(err => alert("Không mở được camera: " + err));
+    }
+
+    function stopQrScanner() {
+      if (html5QrCode) {
+        html5QrCode.stop().catch(() => {});
+        html5QrCode = null;
+      }
+      document.getElementById("qrReaderBox").classList.add("hidden");
+    }
+
+    async function postToSheet(sheetName, rowData) {
+      const res = await fetch(API_URL, {
+        method: "POST",
+        body: JSON.stringify({
+          action: "addRow",
+          email: currentUser.Email,
+          sheetName,
+          rowData
+        })
+      });
+      return await res.json();
+    }
+
+    function getActiveProjectId() {
+      if (selectedProject !== "ALL") return selectedProject;
+      return (db.Projects && db.Projects[0]) ? db.Projects[0].Project_ID : "PRJ-ASCENTIA";
+    }
+
+    // Submit Check ca
+    document.getElementById("checklistForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const cpId = document.getElementById("chkCheckpoint").value;
+      const cp = (db.Checkpoints || []).find(c => c.Checkpoint_ID === cpId) || {};
+      const photoFile = document.getElementById("chkPhoto").files[0];
+      const now = new Date();
+      const ts = now.toISOString().replace("T", " ").slice(0, 19);
+
+      const row = {
+        Check_ID: "CHK-" + Date.now().toString().slice(-6),
+        Project_ID: cp.Project_ID || getActiveProjectId(),
+        Bo_Phan: cp.Bo_Phan || "Ky_Thuat",
+        Ngay_Gio: ts,
+        Ca_Truc: document.getElementById("chkShift").value,
+        Checkpoint_ID: cpId,
+        Nguoi_Kiem_Tra: currentUser.Email,
+        Ket_Qua_Do: document.getElementById("chkValue").value,
+        Danh_Gia: document.getElementById("chkStatus").value,
+        Ghi_Chu: document.getElementById("chkNote").value,
+        Anh_Chup_Live: photoFile ? photoFile.name : "Chụp hiện trường",
+        Toa_Do_GPS: document.getElementById("chkGps").value
+      };
+
+      const result = await postToSheet("Daily_Checklist", row);
+      alert(result.message);
+      if (result.status === "ok") {
+        e.target.reset();
+        await refreshData();
+      }
+    });
+
+    // Submit Sự cố
+    document.getElementById("incidentForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const today = new Date().toISOString().slice(0, 10);
+      const status = document.getElementById("incStatus").value;
+      const row = {
+        Incident_ID: "INC-" + Date.now().toString().slice(-6),
+        Project_ID: getActiveProjectId(),
+        Bo_Phan: document.getElementById("incDept").value,
+        Checkpoint_ID: document.getElementById("incCheckpoint").value,
+        Ngay_Phat_Hien: today,
+        Nguon_Phat_Hien: "Web App vanhue.id.vn",
+        Mo_Ta_Su_Co: document.getElementById("incDesc").value,
+        Nguyen_Nhan: "",
+        Bien_Phap_Xu_Ly: document.getElementById("incAction").value,
+        Nguoi_Phu_Trach: document.getElementById("incOwner").value,
+        Ngay_Hoan_Thanh: status === "Hoàn tất" ? today : "",
+        Trang_Thai: status
+      };
+      const result = await postToSheet("Incident_Repair_Log", row);
+      alert(result.message);
+      if (result.status === "ok") {
+        e.target.reset();
+        await refreshData();
+      }
+    });
+
+    // Submit Chi phí Bảo trì
+    document.getElementById("maintExpForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const bId = document.getElementById("mExpBudgetId").value;
+      const bItem = (db.Maintenance_Budget || []).find(b => b.Budget_ID === bId) || {};
+      const row = {
+        Expense_ID: "EXP-BT-" + Date.now().toString().slice(-5),
+        Project_ID: bItem.Project_ID || getActiveProjectId(),
+        Bo_Phan: bItem.Bo_Phan || "Ky_Thuat",
+        Ngay_Chi: new Date().toISOString().slice(0, 10),
+        Budget_ID: bId,
+        Ma_Cong_Viec_Lien_Ket: "",
+        Noi_Dung_Chi: document.getElementById("mExpDesc").value,
+        So_Tien_Thuc_Te: Number(document.getElementById("mExpAmount").value),
+        So_To_Trinh_Hop_Dong: document.getElementById("mExpDoc").value,
+        Trang_Thai_Duyet: "Đã duyệt"
+      };
+      const result = await postToSheet("Maintenance_Expenses", row);
+      alert(result.message);
+      if (result.status === "ok") {
+        e.target.reset();
+        await refreshData();
+      }
+    });
+
+    // Submit Chi phí Vận hành
+    document.getElementById("opsExpForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const bId = document.getElementById("oExpBudgetId").value;
+      const bItem = (db.Operations_Budget || []).find(b => b.Budget_ID === bId) || {};
+      const row = {
+        Expense_ID: "EXP-VH-" + Date.now().toString().slice(-5),
+        Project_ID: bItem.Project_ID || getActiveProjectId(),
+        Bo_Phan: bItem.Bo_Phan || "Ky_Thuat",
+        Ngay_Chi: new Date().toISOString().slice(0, 10),
+        Budget_ID: bId,
+        Ma_Cong_Viec_Lien_Ket: "",
+        Noi_Dung_Chi: document.getElementById("oExpDesc").value,
+        So_Tien_Thuc_Te: Number(document.getElementById("oExpAmount").value),
+        So_To_Trinh_Hop_Dong: document.getElementById("oExpDoc").value,
+        Trang_Thai_Duyet: "Đã duyệt"
+      };
+      const result = await postToSheet("Operations_Expenses", row);
+      alert(result.message);
+      if (result.status === "ok") {
+        e.target.reset();
+        await refreshData();
+      }
+    });
+
+    // Admin Forms
+    document.getElementById("projectForm")?.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const today = new Date().toISOString().slice(0, 10);
+      const row = {
+        Project_ID: document.getElementById("prjId").value.trim(),
+        Ten_Du_An: document.getElementById("prjName").value.trim(),
+        Loai_Hinh: document.getElementById("prjType").value,
+        Dia_Chi: document.getElementById("prjAddress").value.trim(),
+        Trang_Thai_Goi: "Active",
+        Ngay_Bat_Dau: today,
+        Ngay_Het_Han: "2027-12-31",
+        Ghi_Chu_Admin: "Tạo từ Super Admin Web"
+      };
+      const result = await postToSheet("Projects", row);
+      alert(result.message);
+      if (result.status === "ok") { e.target.reset(); await refreshData(); }
+    });
+
+    document.getElementById("userForm")?.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const row = {
+        User_ID: "USR-" + Date.now().toString().slice(-4),
+        Email: document.getElementById("usrEmail").value.trim(),
+        Ho_Ten: document.getElementById("usrName").value.trim(),
+        Role: document.getElementById("usrRole").value,
+        Project_ID: document.getElementById("usrProject").value.trim(),
+        Bo_Phan: document.getElementById("usrDept").value,
+        Trang_Thai_User: "Active"
+      };
+      const result = await postToSheet("Users", row);
+      alert(result.message);
+      if (result.status === "ok") { e.target.reset(); await refreshData(); }
+    });
+
+    // Xuất dữ liệu ra file CSV có BOM UTF-8 cho Excel
+    function exportTableCsv(tableName) {
+      const rows = filterRows(db[tableName]);
+      if (!rows.length) { alert("Không có dữ liệu để xuất."); return; }
+      const headers = Object.keys(rows[0]);
+      const csvLines = [
+        headers.join(","),
+        ...rows.map(r => headers.map(h => `"${String(r[h] ?? "").replace(/"/g, '""')}"`).join(","))
+      ];
+      const blob = new Blob(["\uFEFF" + csvLines.join("\n")], { type: "text/csv;charset=utf-8;" });
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(blob);
+      link.download = `NguyenHueOps_${tableName}_${new Date().toISOString().slice(0,10)}.csv`;
+      link.click();
+    }
+  </script>
+</body>
+</html>
