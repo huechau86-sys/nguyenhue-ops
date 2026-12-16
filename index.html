@@ -263,7 +263,6 @@
 
                 <canvas id="liveCanvas" class="hidden"></canvas>
 
-                <!-- LƯỚI HIỂN THỊ TỐI ĐA 3 ẢNH ĐÃ CHỤP -->
                 <div id="capturedGalleryBox" class="hidden space-y-1.5">
                   <div id="capturedPhotosGrid" class="grid grid-cols-3 gap-2"></div>
                   <p id="capturedMetaText" class="text-[10px] text-emerald-700 font-mono"></p>
@@ -287,7 +286,10 @@
 
           <div class="lg:col-span-2 bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
             <div class="flex items-center justify-between mb-3">
-              <h3 class="font-bold text-base text-slate-900">Nhật ký Kiểm tra Hằng ngày</h3>
+              <div>
+                <h3 class="font-bold text-base text-slate-900">Nhật ký Kiểm tra Hằng ngày</h3>
+                <p class="text-[11px] text-slate-500">Bấm trực tiếp vào từng dòng để xem phóng to 3 ảnh hiện trường</p>
+              </div>
               <button onclick="exportTableCsv('Daily_Checklist')" class="px-3 py-1.5 bg-emerald-700 text-white text-xs font-semibold rounded-lg">⬇ Xuất CSV</button>
             </div>
             <div class="overflow-x-auto">
@@ -299,6 +301,7 @@
                     <th class="p-2.5">Điểm QR</th>
                     <th class="p-2.5">Kết quả</th>
                     <th class="p-2.5">Đánh giá</th>
+                    <th class="p-2.5">Ảnh hiện trường</th>
                     <th class="p-2.5">Tọa độ GPS</th>
                     <th class="p-2.5">Người kiểm tra</th>
                   </tr>
@@ -699,6 +702,21 @@
     </main>
   </div>
 
+  <!-- MODAL XEM PHÓNG TO 3 ẢNH HIỆN TRƯỜNG CỦA TỪNG DÒNG NHẬT KÝ -->
+  <div id="photoViewerModal" onclick="if(event.target===this) closePhotoViewer()"
+    class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-4xl w-full max-h-[90vh] flex flex-col overflow-hidden">
+      <div class="px-5 py-3.5 bg-blue-950 text-white flex items-center justify-between">
+        <div>
+          <h4 id="modalTitle" class="font-bold text-sm">Chi tiết Ảnh Hiện trường</h4>
+          <p id="modalSubTitle" class="text-[11px] text-blue-200 font-mono mt-0.5"></p>
+        </div>
+        <button type="button" onclick="closePhotoViewer()" class="px-3 py-1.5 bg-slate-800 hover:bg-red-600 rounded-lg text-xs font-semibold">✕ Đóng</button>
+      </div>
+      <div id="modalBody" class="p-5 overflow-y-auto space-y-4 text-xs"></div>
+    </div>
+  </div>
+
   <script>
     const API_URL = "https://script.google.com/macros/s/AKfycbyQvCXoaojXq7cnqqP-rnmioraz-abyqKurZSEGzXp0q3-us7z-szq5GRTy0mvVRtJzvA/exec";
     const MAX_PHOTOS = 3;
@@ -710,6 +728,7 @@
     let html5QrCode = null;
     let liveMediaStream = null;
     let capturedPhotos = [];
+    let renderedChecklistsCache = [];
     let chkStartDateObj = null;
     let incStartDateObj = null;
     let workChartInstance = null;
@@ -720,6 +739,62 @@
     function formatLocalDateTime(d) {
       const pad = n => String(n).padStart(2, "0");
       return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+    }
+
+    function extractRowPhotos(row) {
+      const candidates = [row.Anh_Chup_1, row.Anh_Chup_2, row.Anh_Chup_3, row.Anh_Chup_Live];
+      const valid = [];
+      candidates.forEach(item => {
+        const val = String(item || "").trim();
+        if ((val.startsWith("data:image/") || val.startsWith("http")) && !valid.includes(val)) {
+          valid.push(val);
+        }
+      });
+      return valid.slice(0, 3);
+    }
+
+    function openPhotoViewer(index) {
+      const row = renderedChecklistsCache[index];
+      if (!row) return;
+      const photos = extractRowPhotos(row);
+      const timeStr = row.Gio_Bat_Dau && row.Gio_Ket_Thuc ? `${row.Gio_Bat_Dau} → ${row.Gio_Ket_Thuc}` : (row.Ngay_Gio || "");
+
+      document.getElementById("modalTitle").textContent = `${row.Checkpoint_ID || ""} • ${row.Bo_Phan || ""} (${row.Danh_Gia || ""})`;
+      document.getElementById("modalSubTitle").textContent = `Thời gian: ${timeStr} | GPS: ${row.Toa_Do_GPS || "Không có"} | Người kiểm tra: ${row.Nguoi_Kiem_Tra || ""}`;
+
+      const body = document.getElementById("modalBody");
+      const metaHtml = `
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5 bg-slate-50 p-3 rounded-xl border border-slate-200">
+          <div><span class="text-slate-500">Ca trực:</span> <strong>${row.Ca_Truc || "-"}</strong></div>
+          <div><span class="text-slate-500">Kết quả đo:</span> <strong class="text-blue-900">${row.Ket_Qua_Do || "-"}</strong></div>
+          <div><span class="text-slate-500">Đánh giá:</span> <strong class="${row.Danh_Gia === 'Bất thường' ? 'text-red-600' : 'text-emerald-700'}">${row.Danh_Gia || "-"}</strong></div>
+          <div class="md:col-span-3"><span class="text-slate-500">Ghi chú hiện trường:</span> <span>${row.Ghi_Chu || "Không có ghi chú"}</span></div>
+        </div>
+      `;
+
+      if (!photos.length) {
+        body.innerHTML = metaHtml + `<div class="p-8 text-center text-slate-400 bg-slate-50 rounded-xl border border-dashed border-slate-300">Phiếu này chưa có dữ liệu ảnh hiện trường.</div>`;
+      } else {
+        const gridCols = photos.length === 1 ? "grid-cols-1" : (photos.length === 2 ? "grid-cols-1 md:grid-cols-2" : "grid-cols-1 md:grid-cols-3");
+        const photosHtml = photos.map((src, i) => `
+          <div class="border border-slate-200 rounded-xl overflow-hidden bg-slate-900 flex flex-col">
+            <a href="${src}" target="_blank" title="Bấm để mở ảnh kích thước gốc" class="block">
+              <img src="${src}" class="w-full h-64 object-contain bg-black" />
+            </a>
+            <div class="px-3 py-2 bg-slate-800 text-white flex items-center justify-between text-[11px]">
+              <span class="font-semibold">Ảnh hiện trường ${i + 1}/${photos.length}</span>
+              <a href="${src}" download="${row.Checkpoint_ID || 'anh'}_${i + 1}.jpg" class="px-2 py-0.5 bg-blue-600 hover:bg-blue-500 rounded text-white">⬇ Tải ảnh</a>
+            </div>
+          </div>
+        `).join("");
+        body.innerHTML = metaHtml + `<div class="grid ${gridCols} gap-3">${photosHtml}</div>`;
+      }
+
+      document.getElementById("photoViewerModal").classList.remove("hidden");
+    }
+
+    function closePhotoViewer() {
+      document.getElementById("photoViewerModal").classList.add("hidden");
     }
 
     function renderCapturedPhotosUI() {
@@ -968,15 +1043,21 @@
       if (prevVal && [...chkSel.options].some(o => o.value === prevVal)) chkSel.value = prevVal;
       onCheckpointSelect(false);
 
-      document.getElementById("checklistTableBody").innerHTML = checklists.slice().reverse().map(r => {
+      renderedChecklistsCache = checklists.slice().reverse();
+      document.getElementById("checklistTableBody").innerHTML = renderedChecklistsCache.map((r, idx) => {
         const timeStr = r.Gio_Bat_Dau && r.Gio_Ket_Thuc ? `${r.Gio_Bat_Dau} → ${r.Gio_Ket_Thuc}` : (r.Ngay_Gio || "");
+        const photos = extractRowPhotos(r);
+        const photoBadge = photos.length > 0
+          ? `<button type="button" onclick="openPhotoViewer(${idx})" class="px-2.5 py-1 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-800 border border-blue-200 font-semibold text-[11px] whitespace-nowrap">📷 Xem ${photos.length} ảnh</button>`
+          : `<span class="text-slate-400 text-[11px]">Không có</span>`;
         return `
-        <tr>
+        <tr onclick="openPhotoViewer(${idx})" class="hover:bg-blue-50/60 cursor-pointer transition">
           <td class="p-2.5 font-mono text-[11px]">${timeStr}</td>
           <td class="p-2.5 font-medium">${r.Bo_Phan || ""}</td>
-          <td class="p-2.5 font-mono text-blue-800">${r.Checkpoint_ID || ""}</td>
+          <td class="p-2.5 font-mono text-blue-800 font-semibold">${r.Checkpoint_ID || ""}</td>
           <td class="p-2.5 font-semibold">${r.Ket_Qua_Do || ""}</td>
           <td class="p-2.5"><span class="px-2 py-0.5 rounded-full text-[11px] font-semibold ${r.Danh_Gia === 'Bất thường' ? 'bg-red-100 text-red-700' : 'bg-emerald-100 text-emerald-700'}">${r.Danh_Gia || ""}</span></td>
+          <td class="p-2.5">${photoBadge}</td>
           <td class="p-2.5 font-mono text-[11px] text-slate-600">${r.Toa_Do_GPS || ""}</td>
           <td class="p-2.5 text-slate-500">${r.Nguoi_Kiem_Tra || ""}</td>
         </tr>
@@ -1274,7 +1355,6 @@
       );
     }
 
-    // CAMERA TRỰC TIẾP (CHỤP 1 ĐẾN 3 ẢNH, CHẶN CHỌN FILE)
     async function startLiveCamera() {
       if (capturedPhotos.length >= MAX_PHOTOS) {
         alert(`Đã đủ tối đa ${MAX_PHOTOS} ảnh hiện trường cho phiếu này.`);
@@ -1341,7 +1421,6 @@
       const dataUrl = canvas.toDataURL("image/jpeg", 0.65);
       capturedPhotos.push({ dataUrl, time: nowStr, gps: gpsStr });
 
-      // Tự đóng camera khi đã đủ 3 ảnh, còn chưa đủ thì giữ camera mở để chụp tiếp góc 2, 3 nhanh chóng
       if (capturedPhotos.length >= MAX_PHOTOS) {
         stopLiveCamera();
       } else {
@@ -1401,7 +1480,6 @@
       return (db.Projects && db.Projects[0]) ? db.Projects[0].Project_ID : "PRJ-ASCENTIA";
     }
 
-    // SUBMIT CHECK CA (BẮT BUỘC GIỜ BẮT ĐẦU/KẾT THÚC + GPS + TỐI THIỂU 1 ẢNH, TỐI ĐA 3 ẢNH)
     document.getElementById("checklistForm").addEventListener("submit", async (e) => {
       e.preventDefault();
       const gpsVal = document.getElementById("chkGps").value;
@@ -1466,7 +1544,6 @@
       }
     });
 
-    // SUBMIT SỰ CỐ (BẮT BUỘC GIỜ BẮT ĐẦU/KẾT THÚC + GPS)
     document.getElementById("incidentForm").addEventListener("submit", async (e) => {
       e.preventDefault();
       const gpsVal = document.getElementById("incGps").value;
@@ -1509,7 +1586,6 @@
       }
     });
 
-    // Submit Chi phí Bảo trì
     document.getElementById("maintExpForm").addEventListener("submit", async (e) => {
       e.preventDefault();
       const bId = document.getElementById("mExpBudgetId").value;
@@ -1531,7 +1607,6 @@
       if (result.status === "ok") { e.target.reset(); await refreshData(); }
     });
 
-    // Submit Chi phí Vận hành
     document.getElementById("opsExpForm").addEventListener("submit", async (e) => {
       e.preventDefault();
       const bId = document.getElementById("oExpBudgetId").value;
@@ -1553,7 +1628,6 @@
       if (result.status === "ok") { e.target.reset(); await refreshData(); }
     });
 
-    // Admin Forms
     document.getElementById("projectForm")?.addEventListener("submit", async (e) => {
       e.preventDefault();
       const today = new Date().toISOString().slice(0, 10);
