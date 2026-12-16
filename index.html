@@ -207,6 +207,15 @@
                 <p id="chkStandardHint" class="text-[11px] text-blue-700 mt-1"></p>
               </div>
 
+              <!-- KHUNG CẢNH BÁO VƯỢT NGƯỠNG NỔI BẬT -->
+              <div id="chkThresholdAlertBox" class="hidden p-3 rounded-xl bg-red-600 text-white text-xs font-semibold shadow-sm space-y-1">
+                <div class="flex items-center gap-1.5">
+                  <span class="text-base">🚨</span>
+                  <span id="chkThresholdAlertTitle">CẢNH BÁO THÔNG SỐ VƯỢT NGƯỠNG CHO PHÉP!</span>
+                </div>
+                <p id="chkThresholdAlertDesc" class="text-[11px] text-red-100 font-normal"></p>
+              </div>
+
               <div class="grid grid-cols-2 gap-2 bg-slate-50 p-2.5 rounded-xl border border-slate-200">
                 <div>
                   <label class="font-semibold text-slate-600 block mb-1">⏱️ Giờ bắt đầu</label>
@@ -237,7 +246,7 @@
               <div class="grid grid-cols-2 gap-2">
                 <div>
                   <label class="font-semibold text-slate-700 block mb-1">Đánh giá tự động</label>
-                  <select id="chkStatus" class="w-full p-2.5 rounded-lg border border-slate-300 bg-white font-semibold">
+                  <select id="chkStatus" onchange="onManualStatusChange()" class="w-full p-2.5 rounded-lg border border-slate-300 bg-white font-semibold">
                     <option value="Bình thường">✅ Bình thường</option>
                     <option value="Bất thường">🚨 Bất thường</option>
                   </select>
@@ -281,7 +290,7 @@
               </div>
 
               <div>
-                <label class="font-semibold text-slate-700 block mb-1">Ghi chú hiện trường</label>
+                <label id="chkNoteLabel" class="font-semibold text-slate-700 block mb-1">Ghi chú hiện trường</label>
                 <textarea id="chkNote" rows="2" placeholder="Nhập ghi chú chi tiết..." class="w-full p-2.5 rounded-lg border border-slate-300"></textarea>
               </div>
               <button type="submit" id="chkSubmitBtn" class="w-full py-3 bg-blue-900 hover:bg-blue-800 text-white font-semibold rounded-xl shadow">
@@ -1210,6 +1219,15 @@
       document.getElementById("chkEndTime").value = "";
       chkCapturedPhotos = [];
       renderCapturedPhotosUI("chk");
+
+      // Mở khóa lại trạng thái và ẩn hộp cảnh báo đỏ khi bắt đầu lượt check mới
+      const statusSel = document.getElementById("chkStatus");
+      statusSel.value = "Bình thường";
+      statusSel.disabled = false;
+      statusSel.classList.remove("bg-red-100", "text-red-700", "border-red-400");
+      document.getElementById("chkThresholdAlertBox").classList.add("hidden");
+      document.getElementById("chkNoteLabel").innerHTML = "Ghi chú hiện trường";
+
       getGpsLocation("chkGps");
     }
 
@@ -1481,9 +1499,9 @@
       document.getElementById("kpiIncident").textContent = openInc;
 
       const maintTotal = maintBudgets.reduce((s, r) => s + Number(r.So_Tien_Du_Toan || 0), 0);
-      const maintSpent = maintExps.filter(e => e.Trang_Thai_Duyet === "Đã duyệt").reduce((s, r) => s + Number(r.So_Tien_Thuc_Te || 0), 0);
+      const maintSpent = maintExps.filter(e => e.Trang_Thai_Duyet === "Đã duyệt").reduce((s, r) => s + Number(e.So_Tien_Thuc_Te || 0), 0);
       const opsTotal = opsBudgets.reduce((s, r) => s + Number(r.So_Tien_Du_Toan || 0), 0);
-      const opsSpent = opsExps.filter(e => e.Trang_Thai_Duyet === "Đã duyệt").reduce((s, r) => s + Number(r.So_Tien_Thuc_Te || 0), 0);
+      const opsSpent = opsExps.filter(e => e.Trang_Thai_Duyet === "Đã duyệt").reduce((s, r) => s + Number(e.So_Tien_Thuc_Te || 0), 0);
 
       document.getElementById("kpiMaintBal").textContent = formatVND(maintTotal - maintSpent);
       document.getElementById("kpiOpsBal").textContent = formatVND(opsTotal - opsSpent);
@@ -1860,24 +1878,61 @@
       if (resetTimer) resetChecklistSession();
       if (!cp) { hint.textContent = ""; return; }
       if (cp.Nguong_Min !== "" && cp.Nguong_Max !== "") {
-        hint.textContent = `Chuẩn: ${cp.Gia_Tri_Chuan} ${cp.Don_Vi_Do} (Ngưỡng cho phép: ${cp.Nguong_Min} - ${cp.Nguong_Max})`;
+        hint.textContent = `Chuẩn: ${cp.Gia_Tri_Chuan} ${cp.Don_Vi_Do || ""} (Ngưỡng cho phép: ${cp.Nguong_Min} - ${cp.Nguong_Max})`;
       } else {
         hint.textContent = `Tiêu chuẩn: ${cp.Gia_Tri_Chuan}`;
       }
+      evaluateThreshold();
     }
 
+    function onManualStatusChange() {
+      const statusSel = document.getElementById("chkStatus");
+      const noteLabel = document.getElementById("chkNoteLabel");
+      if (statusSel.value === "Bất thường") {
+        statusSel.classList.add("bg-red-100", "text-red-700", "border-red-400");
+        noteLabel.innerHTML = `Ghi chú hiện trường & Hướng xử lý <span class="text-red-600 font-bold">* (Bắt buộc)</span>`;
+      } else {
+        statusSel.classList.remove("bg-red-100", "text-red-700", "border-red-400");
+        noteLabel.innerHTML = "Ghi chú hiện trường";
+      }
+    }
+
+    // KIỂM TRA VƯỢT NGƯỠNG & KHÓA CHỐNG GIAN LẬN
     function evaluateThreshold() {
       const id = document.getElementById("chkCheckpoint").value;
       const cp = (db.Checkpoints || []).find(c => c.Checkpoint_ID === id);
-      const val = parseFloat(document.getElementById("chkValue").value);
+      const rawVal = document.getElementById("chkValue").value.trim();
+      const val = parseFloat(rawVal);
       const statusSel = document.getElementById("chkStatus");
-      if (cp && !isNaN(val) && cp.Nguong_Min !== "" && cp.Nguong_Max !== "") {
-        if (val < Number(cp.Nguong_Min) || val > Number(cp.Nguong_Max)) {
+      const alertBox = document.getElementById("chkThresholdAlertBox");
+      const alertTitle = document.getElementById("chkThresholdAlertTitle");
+      const alertDesc = document.getElementById("chkThresholdAlertDesc");
+      const noteLabel = document.getElementById("chkNoteLabel");
+
+      if (cp && rawVal !== "" && !isNaN(val) && cp.Nguong_Min !== "" && cp.Nguong_Max !== "") {
+        const minVal = Number(cp.Nguong_Min);
+        const maxVal = Number(cp.Nguong_Max);
+        const unit = cp.Don_Vi_Do || "";
+
+        if (val < minVal || val > maxVal) {
           statusSel.value = "Bất thường";
-        } else {
-          statusSel.value = "Bình thường";
+          statusSel.disabled = true; // Khóa cứng, không cho tự sửa lại thành Bình thường
+          statusSel.classList.add("bg-red-100", "text-red-700", "border-red-400");
+
+          alertBox.classList.remove("hidden");
+          alertTitle.textContent = `🚨 CẢNH BÁO VƯỢT NGƯỠNG (${val} ${unit})!`;
+          alertDesc.textContent = `Ngưỡng cho phép của ${cp.Ten_Diem_Kiem_Tra} là ${minVal} – ${maxVal} ${unit}. Hệ thống đã khóa trạng thái Bất thường; vui lòng nhập rõ nguyên nhân & biện pháp xử lý ở ô Ghi chú bên dưới.`;
+          noteLabel.innerHTML = `Ghi chú hiện trường & Hướng xử lý <span class="text-red-600 font-bold">* (Bắt buộc)</span>`;
+          return;
         }
       }
+
+      statusSel.disabled = false;
+      alertBox.classList.add("hidden");
+      if (cp && rawVal !== "" && !isNaN(val) && cp.Nguong_Min !== "" && cp.Nguong_Max !== "") {
+        statusSel.value = "Bình thường";
+      }
+      onManualStatusChange();
     }
 
     // TÍNH KHOẢNG CÁCH GPS (HAVERSINE) & KHÓA BÁN KÍNH TẠI CÔNG TRÌNH
@@ -2138,6 +2193,14 @@
         return;
       }
 
+      const statusVal = document.getElementById("chkStatus").value;
+      const noteText = document.getElementById("chkNote").value.trim();
+      if (statusVal === "Bất thường" && noteText.length < 5) {
+        alert("🚨 Thông số đang VƯỢT NGƯỠNG / BẤT THƯỜNG! Vui lòng nhập rõ tình trạng thực tế và biện pháp xử lý vào ô Ghi chú trước khi lưu phiếu.");
+        document.getElementById("chkNote").focus();
+        return;
+      }
+
       stopLiveCamera("chk");
 
       const endObj = new Date();
@@ -2153,7 +2216,7 @@
       try {
         const cpId = document.getElementById("chkCheckpoint").value;
         const cp = (db.Checkpoints || []).find(c => c.Checkpoint_ID === cpId) || {};
-        const noteText = document.getElementById("chkNote").value.trim();
+        const measuredVal = document.getElementById("chkValue").value;
 
         const row = {
           Check_ID: "CHK-" + Date.now().toString().slice(-6),
@@ -2166,8 +2229,8 @@
           Ca_Truc: document.getElementById("chkShift").value,
           Checkpoint_ID: cpId,
           Nguoi_Kiem_Tra: currentUser.Email,
-          Ket_Qua_Do: document.getElementById("chkValue").value,
-          Danh_Gia: document.getElementById("chkStatus").value,
+          Ket_Qua_Do: measuredVal,
+          Danh_Gia: statusVal,
           Ghi_Chu: `[Bắt đầu: ${startStr.slice(11)} - Kết thúc: ${endStr.slice(11)} (${durationSec}s) | ${chkCapturedPhotos.length} ảnh] ${noteText}`.trim(),
           Anh_Chup_Live: chkCapturedPhotos[0] ? chkCapturedPhotos[0].dataUrl : "",
           Anh_Chup_1: chkCapturedPhotos[0] ? chkCapturedPhotos[0].dataUrl : "",
@@ -2177,11 +2240,17 @@
         };
 
         const result = await postToSheet("Daily_Checklist", row);
-        alert(result.message);
         if (result.status === "ok") {
+          if (statusVal === "Bất thường") {
+            alert(`🚨 ĐÃ GHI NHẬN CẢNH BÁO BẤT THƯỜNG tại ${cpId} (${measuredVal})!\n\nVui lòng báo ngay cho Trưởng bộ phận hoặc mở tab "Sự cố & Sửa chữa" để lập phiếu xử lý.`);
+          } else {
+            alert(result.message);
+          }
           e.target.reset();
           resetChecklistSession();
           await refreshData();
+        } else {
+          alert(result.message);
         }
       } finally {
         btn.disabled = false;
@@ -2194,7 +2263,6 @@
       const planId = document.getElementById("rtnPlanId").value;
       const plan = (db.Operation_Plan || []).find(p => p.Plan_ID === planId) || {};
 
-      // Nếu hạng mục kế hoạch có gắn mã QR bắt buộc thì phải quét QR mới cho lưu
       if (String(plan.Checkpoint_ID || "").trim() && !cpId) {
         alert("⚠️ Hạng mục này có mã QR hiện trường. Vui lòng bấm QUÉT MÃ QR tại thiết bị trước khi lưu!");
         return;
