@@ -210,11 +210,11 @@
               <div class="grid grid-cols-2 gap-2 bg-slate-50 p-2.5 rounded-xl border border-slate-200">
                 <div>
                   <label class="font-semibold text-slate-600 block mb-1">⏱️ Giờ bắt đầu</label>
-                  <input type="text" id="chkStartTime" readonly class="w-full p-2 rounded-lg border border-slate-200 bg-white font-mono text-blue-900 font-semibold text-[11px]" />
+                  <input type="text" id="chkStartTime" readonly class="w-full p-2 rounded-lg border border-slate-200 bg-slate-100 font-mono text-blue-900 font-semibold text-[11px]" />
                 </div>
                 <div>
                   <label class="font-semibold text-slate-600 block mb-1">🏁 Giờ kết thúc (chốt khi gửi)</label>
-                  <input type="text" id="chkEndTime" readonly placeholder="Tự động chốt..." class="w-full p-2 rounded-lg border border-slate-200 bg-white font-mono text-emerald-700 font-semibold text-[11px]" />
+                  <input type="text" id="chkEndTime" readonly placeholder="Tự động chốt..." class="w-full p-2 rounded-lg border border-slate-200 bg-slate-100 font-mono text-emerald-700 font-semibold text-[11px]" />
                 </div>
               </div>
 
@@ -254,7 +254,7 @@
               <div class="bg-blue-50/70 p-3 rounded-xl border border-blue-200 space-y-2">
                 <div class="flex items-center justify-between">
                   <label class="font-semibold text-slate-800">📸 Ảnh thực tế hiện trường (<span id="chkPhotoCountLabel">0</span>/3) <span class="text-red-600">*</span></label>
-                  <span class="text-[10px] px-1.5 py-0.5 rounded bg-red-100 text-red-700 font-semibold">Chặn chọn file</span>
+                  <span class="text-[10px] px-1.5 py-0.5 rounded bg-red-100 text-red-700 font-semibold">Chụp trực tiếp</span>
                 </div>
 
                 <div id="chkLiveCamBox" class="hidden space-y-2">
@@ -383,18 +383,18 @@
               <div class="grid grid-cols-2 gap-2 bg-slate-50 p-2.5 rounded-xl border border-slate-200">
                 <div>
                   <label class="font-semibold text-slate-600 block mb-1">⏱️ Giờ bắt đầu</label>
-                  <input type="text" id="rtnStartTime" class="w-full p-2 rounded-lg border border-slate-300 bg-white font-mono text-blue-900 font-semibold text-[11px]" />
+                  <input type="text" id="rtnStartTime" readonly class="w-full p-2 rounded-lg border border-slate-200 bg-slate-100 font-mono text-blue-900 font-semibold text-[11px]" />
                 </div>
                 <div>
                   <label class="font-semibold text-slate-600 block mb-1">🏁 Giờ kết thúc</label>
-                  <input type="text" id="rtnEndTime" readonly placeholder="Chốt khi hoàn thành..." class="w-full p-2 rounded-lg border border-slate-200 bg-white font-mono text-emerald-700 font-semibold text-[11px]" />
+                  <input type="text" id="rtnEndTime" readonly placeholder="Chốt khi hoàn thành..." class="w-full p-2 rounded-lg border border-slate-200 bg-slate-100 font-mono text-emerald-700 font-semibold text-[11px]" />
                 </div>
               </div>
 
               <div class="grid grid-cols-2 gap-2">
                 <div>
-                  <label class="font-semibold text-slate-700 block mb-1">Điểm QR quét được</label>
-                  <input type="text" id="rtnCheckpointId" oninput="autoMatchRoutinePlanByQr(this.value)" placeholder="VD: QR-KT-004" class="w-full p-2.5 rounded-lg border border-slate-300 font-mono text-blue-900 font-semibold" />
+                  <label class="font-semibold text-slate-700 block mb-1">Điểm QR quét được <span class="text-red-600">*</span></label>
+                  <input type="text" id="rtnCheckpointId" readonly placeholder="Bấm Quét mã QR ở trên..." class="w-full p-2.5 rounded-lg border border-slate-200 bg-slate-100 font-mono text-blue-900 font-semibold" />
                 </div>
                 <div>
                   <label class="font-semibold text-slate-700 block mb-1">Nhà thầu / KTV <span class="text-red-600">*</span></label>
@@ -434,7 +434,7 @@
               <div class="bg-emerald-50/70 p-3 rounded-xl border border-emerald-200 space-y-2">
                 <div class="flex items-center justify-between">
                   <label class="font-semibold text-slate-800">📸 Ảnh hiện trường & Biên bản (<span id="rtnPhotoCountLabel">0</span>/3) <span class="text-red-600">*</span></label>
-                  <span class="text-[10px] px-1.5 py-0.5 rounded bg-red-100 text-red-700 font-semibold">Chặn chọn file</span>
+                  <span class="text-[10px] px-1.5 py-0.5 rounded bg-red-100 text-red-700 font-semibold">Chụp trực tiếp</span>
                 </div>
 
                 <div id="rtnLiveCamBox" class="hidden space-y-2">
@@ -510,11 +510,11 @@
               <div class="grid grid-cols-2 gap-2 bg-slate-50 p-2.5 rounded-xl border border-slate-200">
                 <div>
                   <label class="font-semibold text-slate-600 block mb-1">⏱️ Giờ bắt đầu</label>
-                  <input type="text" id="incStartTime" readonly class="w-full p-2 rounded-lg border border-slate-200 bg-white font-mono text-blue-900 font-semibold text-[11px]" />
+                  <input type="text" id="incStartTime" readonly class="w-full p-2 rounded-lg border border-slate-200 bg-slate-100 font-mono text-blue-900 font-semibold text-[11px]" />
                 </div>
                 <div>
                   <label class="font-semibold text-slate-600 block mb-1">🏁 Giờ kết thúc</label>
-                  <input type="text" id="incEndTime" readonly placeholder="Tự động chốt..." class="w-full p-2 rounded-lg border border-slate-200 bg-white font-mono text-emerald-700 font-semibold text-[11px]" />
+                  <input type="text" id="incEndTime" readonly placeholder="Tự động chốt..." class="w-full p-2 rounded-lg border border-slate-200 bg-slate-100 font-mono text-emerald-700 font-semibold text-[11px]" />
                 </div>
               </div>
 
@@ -553,7 +553,7 @@
               <div class="bg-red-50/70 p-3 rounded-xl border border-red-200 space-y-2">
                 <div class="flex items-center justify-between">
                   <label class="font-semibold text-slate-800">📸 Ảnh hiện trường sự cố (<span id="incPhotoCountLabel">0</span>/3) <span class="text-red-600">*</span></label>
-                  <span class="text-[10px] px-1.5 py-0.5 rounded bg-red-100 text-red-700 font-semibold">Chặn chọn file</span>
+                  <span class="text-[10px] px-1.5 py-0.5 rounded bg-red-100 text-red-700 font-semibold">Chụp trực tiếp</span>
                 </div>
 
                 <div id="incLiveCamBox" class="hidden space-y-2">
@@ -899,6 +899,11 @@
     const API_URL = "https://script.google.com/macros/s/AKfycbyQvCXoaojXq7cnqqP-rnmioraz-abyqKurZSEGzXp0q3-us7z-szq5GRTy0mvVRtJzvA/exec";
     const MAX_PHOTOS = 3;
 
+    // TỌA ĐỘ TÂM CHUNG CƯ THE ASCENTIA (QUẬN 7, TP.HCM) & BÁN KÍNH CHO PHÉP (MÉT)
+    const SITE_LAT = 10.726850;
+    const SITE_LNG = 106.723540;
+    const MAX_ALLOWED_DISTANCE_M = 200;
+
     let currentUser = null;
     let db = {};
     let selectedProject = "ALL";
@@ -1001,7 +1006,10 @@
       const plans = filterRows(db.Operation_Plan);
       const cp = checkpoints.find(c => String(c.Checkpoint_ID || "").trim().toUpperCase() === cleanCode);
 
-      let matchedPlan = plans.find(p => String(p.Checkpoint_ID || "").trim().toUpperCase() === cleanCode);
+      let matchedPlan = plans.find(p => {
+        const planCodes = String(p.Checkpoint_ID || "").split(",").map(s => s.trim().toUpperCase());
+        return planCodes.includes(cleanCode);
+      });
 
       if (!matchedPlan && cp) {
         const sysName = String(cp.Nhom_He_Thong || "").toLowerCase().replace(/^\d+\.\s*/, "").trim();
@@ -1473,9 +1481,9 @@
       document.getElementById("kpiIncident").textContent = openInc;
 
       const maintTotal = maintBudgets.reduce((s, r) => s + Number(r.So_Tien_Du_Toan || 0), 0);
-      const maintSpent = maintExps.filter(e => e.Trang_Thai_Duyet === "Đã duyệt").reduce((s, r) => s + Number(e.So_Tien_Thuc_Te || 0), 0);
+      const maintSpent = maintExps.filter(e => e.Trang_Thai_Duyet === "Đã duyệt").reduce((s, r) => s + Number(r.So_Tien_Thuc_Te || 0), 0);
       const opsTotal = opsBudgets.reduce((s, r) => s + Number(r.So_Tien_Du_Toan || 0), 0);
-      const opsSpent = opsExps.filter(e => e.Trang_Thai_Duyet === "Đã duyệt").reduce((s, r) => s + Number(e.So_Tien_Thuc_Te || 0), 0);
+      const opsSpent = opsExps.filter(e => e.Trang_Thai_Duyet === "Đã duyệt").reduce((s, r) => s + Number(r.So_Tien_Thuc_Te || 0), 0);
 
       document.getElementById("kpiMaintBal").textContent = formatVND(maintTotal - maintSpent);
       document.getElementById("kpiOpsBal").textContent = formatVND(opsTotal - opsSpent);
@@ -1872,8 +1880,29 @@
       }
     }
 
+    // TÍNH KHOẢNG CÁCH GPS (HAVERSINE) & KHÓA BÁN KÍNH TẠI CÔNG TRÌNH
+    function getDistanceMeters(lat1, lon1, lat2, lon2) {
+      const R = 6371e3;
+      const p1 = lat1 * Math.PI / 180;
+      const p2 = lat2 * Math.PI / 180;
+      const dp = (lat2 - lat1) * Math.PI / 180;
+      const dl = (lon2 - lon1) * Math.PI / 180;
+      const a = Math.sin(dp / 2) * Math.sin(dp / 2) +
+                Math.cos(p1) * Math.cos(p2) * Math.sin(dl / 2) * Math.sin(dl / 2);
+      return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    }
+
     function isValidGps(val) {
-      return /^-?\d+\.\d+\s*,\s*-?\d+\.\d+$/.test((val || "").trim());
+      const match = (val || "").trim().match(/^(-?\d+\.\d+)\s*,\s*(-?\d+\.\d+)$/);
+      if (!match) return false;
+      if (getActiveProjectId() === "PRJ-ASCENTIA") {
+        const dist = getDistanceMeters(parseFloat(match[1]), parseFloat(match[2]), SITE_LAT, SITE_LNG);
+        if (dist > MAX_ALLOWED_DISTANCE_M) {
+          alert(`🚨 Cảnh báo vị trí: Bạn đang cách The Ascentia ${Math.round(dist)}m (vượt giới hạn ${MAX_ALLOWED_DISTANCE_M}m). Không thể gửi phiếu từ xa!`);
+          return false;
+        }
+      }
+      return true;
     }
 
     function getGpsLocation(targetInputId) {
@@ -1905,6 +1934,10 @@
         alert(`Đã đủ tối đa ${MAX_PHOTOS} ảnh hiện trường cho phiếu này.`);
         return;
       }
+      if (target === "rtn" && !document.getElementById("rtnCheckpointId").value.trim()) {
+        alert("⚠️ Vui lòng bấm QUÉT MÃ QR tại thiết bị trước khi mở Camera chụp ảnh nghiệm thu!");
+        return;
+      }
       const gpsInputId = target === "chk" ? "chkGps" : (target === "inc" ? "incGps" : "rtnGps");
       if (!isValidGps(document.getElementById(gpsInputId).value)) {
         getGpsLocation(gpsInputId);
@@ -1921,7 +1954,7 @@
         box.classList.remove("hidden");
         document.getElementById(`${target}OpenLiveCamBtn`).classList.add("hidden");
       } catch (err) {
-        alert("Không thể mở Camera trực tiếp (" + err.message + "). Vui lòng cấp quyền Camera cho trình duyệt.");
+        alert("Không thể mở Camera trực tiếp (" + err.message + "). Vui lòng mở trực tiếp trên trình duyệt Safari và cấp quyền Camera.");
       }
     }
 
@@ -1944,11 +1977,16 @@
         stopLiveCamera(target);
         return;
       }
+      if (target === "rtn" && !document.getElementById("rtnCheckpointId").value.trim()) {
+        alert("⚠️ Vui lòng QUÉT MÃ QR tại thiết bị trước khi chụp ảnh nghiệm thu!");
+        return;
+      }
+
       const video = document.getElementById(`${target}LiveVideo`);
       const canvas = document.getElementById("sharedPhotoCanvas");
       if (!video.videoWidth) return;
 
-      const maxW = 640;
+      const maxW = 600;
       const scale = Math.min(1, maxW / video.videoWidth);
       canvas.width = Math.round(video.videoWidth * scale);
       canvas.height = Math.round(video.videoHeight * scale);
@@ -1959,22 +1997,38 @@
       const photoIndex = list.length + 1;
       const nowStr = formatLocalDateTime(new Date());
       const gpsInputId = target === "chk" ? "chkGps" : (target === "inc" ? "incGps" : "rtnGps");
-      const gpsStr = document.getElementById(gpsInputId).value || "GPS pending";
+      const gpsStr = document.getElementById(gpsInputId).value || "Chưa khóa GPS";
       const tagLabel = target === "chk"
         ? document.getElementById("chkCheckpoint").value
         : (target === "inc"
           ? `SỰ CỐ | ${document.getElementById("incCheckpoint").value || document.getElementById("incDept").value}`
-          : `BẢO TRÌ | ${document.getElementById("rtnPlanId").value}`);
+          : `BẢO TRÌ | ${document.getElementById("rtnCheckpointId").value} (${document.getElementById("rtnPlanId").value})`);
 
-      ctx.fillStyle = "rgba(15, 23, 42, 0.78)";
-      ctx.fillRect(0, canvas.height - 40, canvas.width, 40);
+      // ĐÓNG DẤU WATERMARK CHỐNG GIAN LẬN
+      ctx.fillStyle = "rgba(15, 23, 42, 0.82)";
+      ctx.fillRect(0, canvas.height - 42, canvas.width, 42);
       ctx.fillStyle = "#ffffff";
       ctx.font = "bold 11px monospace";
-      ctx.fillText(`[Ảnh ${photoIndex}/${MAX_PHOTOS}] ${tagLabel} | ${nowStr}`, 8, canvas.height - 23);
+      ctx.fillText(`[Ảnh ${photoIndex}/${MAX_PHOTOS}] ${tagLabel} | ${nowStr}`, 8, canvas.height - 24);
       ctx.fillStyle = "#fde047";
-      ctx.fillText(`GPS: ${gpsStr} | ${currentUser.Email}`, 8, canvas.height - 7);
+      ctx.fillText(`GPS: ${gpsStr} | ${currentUser.Email}`, 8, canvas.height - 8);
 
-      const dataUrl = canvas.toDataURL("image/jpeg", 0.65);
+      // VÒNG LẶP NÉN TỰ ĐỘNG ĐẢM BẢO CHUỖI BASE64 LUÔN < 42.000 KÝ TỰ
+      let quality = 0.6;
+      let dataUrl = canvas.toDataURL("image/jpeg", quality);
+      while (dataUrl.length > 42000 && quality > 0.2) {
+        quality -= 0.1;
+        dataUrl = canvas.toDataURL("image/jpeg", quality);
+      }
+
+      if (dataUrl.length > 42000) {
+        const subCanvas = document.createElement("canvas");
+        subCanvas.width = Math.round(canvas.width * 0.75);
+        subCanvas.height = Math.round(canvas.height * 0.75);
+        subCanvas.getContext("2d").drawImage(canvas, 0, 0, subCanvas.width, subCanvas.height);
+        dataUrl = subCanvas.toDataURL("image/jpeg", 0.5);
+      }
+
       list.push({ dataUrl, time: nowStr, gps: gpsStr });
 
       if (list.length >= MAX_PHOTOS) {
@@ -2073,8 +2127,10 @@
       e.preventDefault();
       const gpsVal = document.getElementById("chkGps").value;
       if (!isValidGps(gpsVal)) {
-        alert("⚠️ Bắt buộc phải có tọa độ GPS hợp lệ trước khi gửi phiếu! Hệ thống đang thử định vị lại...");
-        getGpsLocation("chkGps");
+        if (!gpsVal || gpsVal === "Đang định vị...") {
+          alert("⚠️ Bắt buộc phải có tọa độ GPS hợp lệ trước khi gửi phiếu! Hệ thống đang thử định vị lại...");
+          getGpsLocation("chkGps");
+        }
         return;
       }
       if (chkCapturedPhotos.length === 0) {
@@ -2134,6 +2190,16 @@
     });
 
     async function submitRoutineWork(mode) {
+      const cpId = document.getElementById("rtnCheckpointId").value.trim();
+      const planId = document.getElementById("rtnPlanId").value;
+      const plan = (db.Operation_Plan || []).find(p => p.Plan_ID === planId) || {};
+
+      // Nếu hạng mục kế hoạch có gắn mã QR bắt buộc thì phải quét QR mới cho lưu
+      if (String(plan.Checkpoint_ID || "").trim() && !cpId) {
+        alert("⚠️ Hạng mục này có mã QR hiện trường. Vui lòng bấm QUÉT MÃ QR tại thiết bị trước khi lưu!");
+        return;
+      }
+
       const vendor = document.getElementById("rtnVendor").value.trim();
       if (!vendor) {
         alert("⚠️ Vui lòng nhập tên Nhà thầu / KTV thực hiện!");
@@ -2141,8 +2207,10 @@
       }
       const gpsVal = document.getElementById("rtnGps").value;
       if (!isValidGps(gpsVal)) {
-        alert("⚠️ Bắt buộc phải có tọa độ GPS hợp lệ! Hệ thống đang thử định vị lại...");
-        getGpsLocation("rtnGps");
+        if (!gpsVal || gpsVal === "Đang định vị...") {
+          alert("⚠️ Bắt buộc phải có tọa độ GPS hợp lệ! Hệ thống đang thử định vị lại...");
+          getGpsLocation("rtnGps");
+        }
         return;
       }
       if (rtnCapturedPhotos.length === 0) {
@@ -2161,9 +2229,6 @@
 
       const editingId = document.getElementById("rtnEditingId").value.trim();
       const routineId = editingId || ("RTN-" + Date.now().toString().slice(-6));
-      const planId = document.getElementById("rtnPlanId").value;
-      const plan = (db.Operation_Plan || []).find(p => p.Plan_ID === planId) || {};
-      const cpId = document.getElementById("rtnCheckpointId").value.trim();
       const contentRaw = document.getElementById("rtnContent").value.trim() || (mode === "draft" ? "Nhà thầu vào nhận bàn giao mặt bằng & bắt đầu bảo trì" : "Đã bảo trì định kỳ đạt chuẩn");
       const statusText = mode === "draft" ? "🔧 Đang thực hiện (Lưu tạm)" : document.getElementById("rtnResult").value;
 
@@ -2244,8 +2309,10 @@
       e.preventDefault();
       const gpsVal = document.getElementById("incGps").value;
       if (!isValidGps(gpsVal)) {
-        alert("⚠️ Bắt buộc phải có tọa độ GPS hợp lệ trước khi gửi phiếu sự cố!");
-        getGpsLocation("incGps");
+        if (!gpsVal || gpsVal === "Đang định vị...") {
+          alert("⚠️ Bắt buộc phải có tọa độ GPS hợp lệ trước khi gửi phiếu sự cố! Hệ thống đang thử định vị lại...");
+          getGpsLocation("incGps");
+        }
         return;
       }
       if (incCapturedPhotos.length === 0) {
