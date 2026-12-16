@@ -242,10 +242,10 @@
                 </div>
               </div>
 
-              <!-- CHỤP ẢNH TRỰC TIẾP TỪ CAMERA (KHÔNG CHO CHỌN FILE) -->
+              <!-- CHỤP TỪ 1 ĐẾN 3 ẢNH TRỰC TIẾP TỪ CAMERA (KHÔNG CHO CHỌN FILE) -->
               <div class="bg-blue-50/70 p-3 rounded-xl border border-blue-200 space-y-2">
                 <div class="flex items-center justify-between">
-                  <label class="font-semibold text-slate-800">📸 Ảnh thực tế hiện trường (Bắt buộc) <span class="text-red-600">*</span></label>
+                  <label class="font-semibold text-slate-800">📸 Ảnh thực tế hiện trường (<span id="photoCountLabel">0</span>/3) <span class="text-red-600">*</span></label>
                   <span class="text-[10px] px-1.5 py-0.5 rounded bg-red-100 text-red-700 font-semibold">Chặn chọn file</span>
                 </div>
 
@@ -253,7 +253,7 @@
                   <video id="liveVideo" autoplay playsinline class="w-full rounded-lg bg-black max-h-56 object-cover"></video>
                   <div class="flex gap-2">
                     <button type="button" onclick="captureLivePhoto()" class="flex-1 py-2 bg-emerald-600 hover:bg-emerald-500 text-white font-semibold rounded-lg">
-                      📸 Chụp ảnh ngay
+                      📸 Chụp ảnh này
                     </button>
                     <button type="button" onclick="stopLiveCamera()" class="px-3 py-2 bg-slate-700 text-white rounded-lg">
                       Đóng
@@ -263,14 +263,15 @@
 
                 <canvas id="liveCanvas" class="hidden"></canvas>
 
-                <div id="capturedPreviewBox" class="hidden space-y-1.5">
-                  <img id="capturedImgPreview" class="w-full rounded-lg border border-slate-300 max-h-48 object-cover" />
+                <!-- LƯỚI HIỂN THỊ TỐI ĐA 3 ẢNH ĐÃ CHỤP -->
+                <div id="capturedGalleryBox" class="hidden space-y-1.5">
+                  <div id="capturedPhotosGrid" class="grid grid-cols-3 gap-2"></div>
                   <p id="capturedMetaText" class="text-[10px] text-emerald-700 font-mono"></p>
                 </div>
 
                 <button type="button" id="openLiveCamBtn" onclick="startLiveCamera()"
                   class="w-full py-2.5 bg-slate-900 hover:bg-slate-800 text-white font-semibold rounded-lg flex items-center justify-center gap-1.5">
-                  <span>📷 Mở Camera trực tiếp</span>
+                  <span>📷 Mở Camera chụp trực tiếp (0/3 ảnh)</span>
                 </button>
               </div>
 
@@ -700,6 +701,7 @@
 
   <script>
     const API_URL = "https://script.google.com/macros/s/AKfycbyQvCXoaojXq7cnqqP-rnmioraz-abyqKurZSEGzXp0q3-us7z-szq5GRTy0mvVRtJzvA/exec";
+    const MAX_PHOTOS = 3;
 
     let currentUser = null;
     let db = {};
@@ -707,7 +709,7 @@
     let selectedDept = "ALL";
     let html5QrCode = null;
     let liveMediaStream = null;
-    let capturedPhotoDataUrl = "";
+    let capturedPhotos = [];
     let chkStartDateObj = null;
     let incStartDateObj = null;
     let workChartInstance = null;
@@ -720,13 +722,50 @@
       return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
     }
 
+    function renderCapturedPhotosUI() {
+      const count = capturedPhotos.length;
+      document.getElementById("photoCountLabel").textContent = count;
+      const galleryBox = document.getElementById("capturedGalleryBox");
+      const grid = document.getElementById("capturedPhotosGrid");
+      const openBtn = document.getElementById("openLiveCamBtn");
+
+      if (count === 0) {
+        galleryBox.classList.add("hidden");
+        grid.innerHTML = "";
+        openBtn.classList.remove("hidden");
+        openBtn.innerHTML = `<span>📷 Mở Camera chụp trực tiếp (0/${MAX_PHOTOS} ảnh)</span>`;
+      } else {
+        galleryBox.classList.remove("hidden");
+        grid.innerHTML = capturedPhotos.map((p, idx) => `
+          <div class="relative rounded-lg overflow-hidden border border-slate-300 bg-black">
+            <img src="${p.dataUrl}" class="w-full h-24 object-cover" />
+            <span class="absolute bottom-1 left-1 bg-slate-900/80 text-white text-[9px] px-1.5 py-0.5 rounded font-mono">Ảnh ${idx + 1}</span>
+            <button type="button" onclick="removeCapturedPhoto(${idx})" title="Xóa ảnh này"
+              class="absolute top-1 right-1 w-5 h-5 rounded-full bg-red-600 text-white text-[10px] font-bold flex items-center justify-center shadow">✕</button>
+          </div>
+        `).join("");
+        document.getElementById("capturedMetaText").textContent = `Đã chụp ${count}/${MAX_PHOTOS} ảnh trực tiếp (lần cuối: ${capturedPhotos[count - 1].time})`;
+
+        if (count >= MAX_PHOTOS) {
+          openBtn.classList.add("hidden");
+        } else {
+          openBtn.classList.remove("hidden");
+          openBtn.innerHTML = `<span>➕ Chụp thêm ảnh hiện trường (${count}/${MAX_PHOTOS} ảnh)</span>`;
+        }
+      }
+    }
+
+    function removeCapturedPhoto(index) {
+      capturedPhotos.splice(index, 1);
+      renderCapturedPhotosUI();
+    }
+
     function resetChecklistSession() {
       chkStartDateObj = new Date();
       document.getElementById("chkStartTime").value = formatLocalDateTime(chkStartDateObj);
       document.getElementById("chkEndTime").value = "";
-      capturedPhotoDataUrl = "";
-      document.getElementById("capturedPreviewBox").classList.add("hidden");
-      document.getElementById("capturedImgPreview").src = "";
+      capturedPhotos = [];
+      renderCapturedPhotosUI();
       getGpsLocation("chkGps");
     }
 
@@ -1235,8 +1274,12 @@
       );
     }
 
-    // CAMERA TRỰC TIẾP (CHẶN CHỌN FILE TỪ THƯ VIỆN)
+    // CAMERA TRỰC TIẾP (CHỤP 1 ĐẾN 3 ẢNH, CHẶN CHỌN FILE)
     async function startLiveCamera() {
+      if (capturedPhotos.length >= MAX_PHOTOS) {
+        alert(`Đã đủ tối đa ${MAX_PHOTOS} ảnh hiện trường cho phiếu này.`);
+        return;
+      }
       const gpsVal = document.getElementById("chkGps").value;
       if (!isValidGps(gpsVal)) {
         getGpsLocation("chkGps");
@@ -1262,15 +1305,19 @@
         liveMediaStream = null;
       }
       document.getElementById("liveCamBox").classList.add("hidden");
-      document.getElementById("openLiveCamBtn").classList.remove("hidden");
+      renderCapturedPhotosUI();
     }
 
     function captureLivePhoto() {
+      if (capturedPhotos.length >= MAX_PHOTOS) {
+        stopLiveCamera();
+        return;
+      }
       const video = document.getElementById("liveVideo");
       const canvas = document.getElementById("liveCanvas");
       if (!video.videoWidth) return;
 
-      const maxW = 800;
+      const maxW = 640;
       const scale = Math.min(1, maxW / video.videoWidth);
       canvas.width = Math.round(video.videoWidth * scale);
       canvas.height = Math.round(video.videoHeight * scale);
@@ -1278,25 +1325,28 @@
       const ctx = canvas.getContext("2d");
       ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
 
-      // Đóng dấu watermark ngày giờ & GPS trực tiếp lên ảnh hiện trường
+      const photoIndex = capturedPhotos.length + 1;
       const nowStr = formatLocalDateTime(new Date());
       const gpsStr = document.getElementById("chkGps").value || "GPS pending";
       const cpId = document.getElementById("chkCheckpoint").value;
-      ctx.fillStyle = "rgba(15, 23, 42, 0.72)";
-      ctx.fillRect(0, canvas.height - 42, canvas.width, 42);
+
+      ctx.fillStyle = "rgba(15, 23, 42, 0.75)";
+      ctx.fillRect(0, canvas.height - 40, canvas.width, 40);
       ctx.fillStyle = "#ffffff";
-      ctx.font = "bold 12px monospace";
-      ctx.fillText(`${cpId} | ${nowStr}`, 10, canvas.height - 24);
+      ctx.font = "bold 11px monospace";
+      ctx.fillText(`[Ảnh ${photoIndex}/${MAX_PHOTOS}] ${cpId} | ${nowStr}`, 8, canvas.height - 23);
       ctx.fillStyle = "#fde047";
-      ctx.fillText(`GPS: ${gpsStr} | ${currentUser.Email}`, 10, canvas.height - 8);
+      ctx.fillText(`GPS: ${gpsStr} | ${currentUser.Email}`, 8, canvas.height - 7);
 
-      capturedPhotoDataUrl = canvas.toDataURL("image/jpeg", 0.72);
-      document.getElementById("capturedImgPreview").src = capturedPhotoDataUrl;
-      document.getElementById("capturedMetaText").textContent = `Đã chụp trực tiếp lúc ${nowStr} • GPS: ${gpsStr}`;
-      document.getElementById("capturedPreviewBox").classList.remove("hidden");
-      document.getElementById("openLiveCamBtn").innerHTML = "<span>🔄 Chụp lại ảnh hiện trường</span>";
+      const dataUrl = canvas.toDataURL("image/jpeg", 0.65);
+      capturedPhotos.push({ dataUrl, time: nowStr, gps: gpsStr });
 
-      stopLiveCamera();
+      // Tự đóng camera khi đã đủ 3 ảnh, còn chưa đủ thì giữ camera mở để chụp tiếp góc 2, 3 nhanh chóng
+      if (capturedPhotos.length >= MAX_PHOTOS) {
+        stopLiveCamera();
+      } else {
+        renderCapturedPhotosUI();
+      }
     }
 
     function toggleQrScanner() {
@@ -1351,7 +1401,7 @@
       return (db.Projects && db.Projects[0]) ? db.Projects[0].Project_ID : "PRJ-ASCENTIA";
     }
 
-    // SUBMIT CHECK CA (BẮT BUỘC GIỜ BẮT ĐẦU/KẾT THÚC + GPS + ẢNH CHỤP TRỰC TIẾP)
+    // SUBMIT CHECK CA (BẮT BUỘC GIỜ BẮT ĐẦU/KẾT THÚC + GPS + TỐI THIỂU 1 ẢNH, TỐI ĐA 3 ẢNH)
     document.getElementById("checklistForm").addEventListener("submit", async (e) => {
       e.preventDefault();
       const gpsVal = document.getElementById("chkGps").value;
@@ -1360,10 +1410,12 @@
         getGpsLocation("chkGps");
         return;
       }
-      if (!capturedPhotoDataUrl) {
-        alert("⚠️ Bắt buộc phải mở Camera chụp ảnh trực tiếp tại hiện trường trước khi gửi phiếu!");
+      if (capturedPhotos.length === 0) {
+        alert("⚠️ Bắt buộc phải mở Camera chụp ít nhất 1 ảnh thực tế tại hiện trường (tối đa 3 ảnh) trước khi gửi phiếu!");
         return;
       }
+
+      stopLiveCamera();
 
       const endObj = new Date();
       const startStr = document.getElementById("chkStartTime").value || formatLocalDateTime(endObj);
@@ -1373,7 +1425,7 @@
 
       const btn = document.getElementById("chkSubmitBtn");
       btn.disabled = true;
-      btn.textContent = "⏳ Đang lưu phiếu & ảnh hiện trường...";
+      btn.textContent = `⏳ Đang lưu phiếu & ${capturedPhotos.length} ảnh hiện trường...`;
 
       try {
         const cpId = document.getElementById("chkCheckpoint").value;
@@ -1393,8 +1445,11 @@
           Nguoi_Kiem_Tra: currentUser.Email,
           Ket_Qua_Do: document.getElementById("chkValue").value,
           Danh_Gia: document.getElementById("chkStatus").value,
-          Ghi_Chu: `[Bắt đầu: ${startStr.slice(11)} - Kết thúc: ${endStr.slice(11)} (${durationSec}s)] ${noteText}`.trim(),
-          Anh_Chup_Live: capturedPhotoDataUrl,
+          Ghi_Chu: `[Bắt đầu: ${startStr.slice(11)} - Kết thúc: ${endStr.slice(11)} (${durationSec}s) | ${capturedPhotos.length} ảnh] ${noteText}`.trim(),
+          Anh_Chup_Live: capturedPhotos[0] ? capturedPhotos[0].dataUrl : "",
+          Anh_Chup_1: capturedPhotos[0] ? capturedPhotos[0].dataUrl : "",
+          Anh_Chup_2: capturedPhotos[1] ? capturedPhotos[1].dataUrl : "",
+          Anh_Chup_3: capturedPhotos[2] ? capturedPhotos[2].dataUrl : "",
           Toa_Do_GPS: gpsVal
         };
 
