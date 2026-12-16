@@ -68,7 +68,6 @@
         </div>
 
         <div class="flex items-center gap-2 flex-wrap">
-          <!-- Bộ chọn Dự án -->
           <select id="projectSelect" onchange="onFilterChange()"
             class="bg-blue-900 text-white text-xs font-medium px-3 py-2 rounded-lg border border-blue-700 outline-none">
             <option value="ALL">Tất cả Dự án</option>
@@ -147,7 +146,6 @@
           </div>
         </div>
 
-        <!-- HÀNG BIỂU ĐỒ 1: TỔNG QUAN -->
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
           <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
             <h3 class="font-bold text-sm text-slate-800 mb-3">Tiến độ Công việc Vận hành</h3>
@@ -159,7 +157,6 @@
           </div>
         </div>
 
-        <!-- HÀNG BIỂU ĐỒ 2: THEO DÕI 12 THÁNG -->
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
           <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
             <div class="flex items-center justify-between mb-3">
@@ -190,15 +187,28 @@
             </div>
             <div id="qrReaderBox" class="hidden rounded-xl overflow-hidden border border-slate-300">
               <div id="qrReader" class="w-full"></div>
-              <button type="button" onclick="stopQrScanner()" class="w-full py-2 bg-slate-800 text-white text-xs">Đóng Camera</button>
+              <button type="button" onclick="stopQrScanner()" class="w-full py-2 bg-slate-800 text-white text-xs">Đóng Camera QR</button>
             </div>
 
             <form id="checklistForm" class="space-y-3 text-xs">
               <div>
-                <label class="font-semibold text-slate-700 block mb-1">Điểm kiểm tra (Checkpoint)</label>
-                <select id="chkCheckpoint" required onchange="onCheckpointSelect()" class="w-full p-2.5 rounded-lg border border-slate-300 bg-white"></select>
+                <label class="font-semibold text-slate-700 block mb-1">Điểm kiểm tra (Checkpoint) <span class="text-red-600">*</span></label>
+                <select id="chkCheckpoint" required onchange="onCheckpointSelect(true)" class="w-full p-2.5 rounded-lg border border-slate-300 bg-white"></select>
                 <p id="chkStandardHint" class="text-[11px] text-blue-700 mt-1"></p>
               </div>
+
+              <!-- GIỜ BẮT ĐẦU & GIỜ KẾT THÚC TỰ ĐỘNG -->
+              <div class="grid grid-cols-2 gap-2 bg-slate-50 p-2.5 rounded-xl border border-slate-200">
+                <div>
+                  <label class="font-semibold text-slate-600 block mb-1">⏱️ Giờ bắt đầu</label>
+                  <input type="text" id="chkStartTime" readonly class="w-full p-2 rounded-lg border border-slate-200 bg-white font-mono text-blue-900 font-semibold text-[11px]" />
+                </div>
+                <div>
+                  <label class="font-semibold text-slate-600 block mb-1">🏁 Giờ kết thúc (chốt khi gửi)</label>
+                  <input type="text" id="chkEndTime" readonly placeholder="Tự động chốt..." class="w-full p-2 rounded-lg border border-slate-200 bg-white font-mono text-emerald-700 font-semibold text-[11px]" />
+                </div>
+              </div>
+
               <div class="grid grid-cols-2 gap-2">
                 <div>
                   <label class="font-semibold text-slate-700 block mb-1">Ca trực</label>
@@ -210,10 +220,11 @@
                   </select>
                 </div>
                 <div>
-                  <label class="font-semibold text-slate-700 block mb-1">Kết quả đo / Trạng thái</label>
+                  <label class="font-semibold text-slate-700 block mb-1">Kết quả đo / Trạng thái <span class="text-red-600">*</span></label>
                   <input type="text" id="chkValue" required oninput="evaluateThreshold()" placeholder="VD: 382 hoặc Đạt" class="w-full p-2.5 rounded-lg border border-slate-300" />
                 </div>
               </div>
+
               <div class="grid grid-cols-2 gap-2">
                 <div>
                   <label class="font-semibold text-slate-700 block mb-1">Đánh giá tự động</label>
@@ -223,22 +234,51 @@
                   </select>
                 </div>
                 <div>
-                  <label class="font-semibold text-slate-700 block mb-1">Tọa độ GPS hiện trường</label>
+                  <label class="font-semibold text-slate-700 block mb-1">Tọa độ GPS (Bắt buộc) <span class="text-red-600">*</span></label>
                   <div class="flex gap-1">
-                    <input type="text" id="chkGps" readonly placeholder="Chưa lấy GPS" class="w-full p-2.5 rounded-lg border border-slate-200 bg-slate-50 text-[11px]" />
-                    <button type="button" onclick="getGpsLocation()" class="px-2.5 bg-slate-800 text-white rounded-lg shrink-0">📍</button>
+                    <input type="text" id="chkGps" readonly placeholder="Chưa có GPS" class="w-full p-2.5 rounded-lg border border-slate-200 bg-slate-50 text-[11px] font-mono" />
+                    <button type="button" onclick="getGpsLocation('chkGps')" title="Lấy tọa độ GPS" class="px-2.5 bg-slate-800 hover:bg-slate-700 text-white rounded-lg shrink-0">📍</button>
                   </div>
                 </div>
               </div>
-              <div>
-                <label class="font-semibold text-slate-700 block mb-1">Chụp ảnh thực tế tại hiện trường (Camera trực tiếp)</label>
-                <input type="file" id="chkPhoto" accept="image/*" capture="environment" class="w-full text-xs file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-blue-50 file:text-blue-800 file:font-semibold" />
+
+              <!-- CHỤP ẢNH TRỰC TIẾP TỪ CAMERA (KHÔNG CHO CHỌN FILE) -->
+              <div class="bg-blue-50/70 p-3 rounded-xl border border-blue-200 space-y-2">
+                <div class="flex items-center justify-between">
+                  <label class="font-semibold text-slate-800">📸 Ảnh thực tế hiện trường (Bắt buộc) <span class="text-red-600">*</span></label>
+                  <span class="text-[10px] px-1.5 py-0.5 rounded bg-red-100 text-red-700 font-semibold">Chặn chọn file</span>
+                </div>
+
+                <div id="liveCamBox" class="hidden space-y-2">
+                  <video id="liveVideo" autoplay playsinline class="w-full rounded-lg bg-black max-h-56 object-cover"></video>
+                  <div class="flex gap-2">
+                    <button type="button" onclick="captureLivePhoto()" class="flex-1 py-2 bg-emerald-600 hover:bg-emerald-500 text-white font-semibold rounded-lg">
+                      📸 Chụp ảnh ngay
+                    </button>
+                    <button type="button" onclick="stopLiveCamera()" class="px-3 py-2 bg-slate-700 text-white rounded-lg">
+                      Đóng
+                    </button>
+                  </div>
+                </div>
+
+                <canvas id="liveCanvas" class="hidden"></canvas>
+
+                <div id="capturedPreviewBox" class="hidden space-y-1.5">
+                  <img id="capturedImgPreview" class="w-full rounded-lg border border-slate-300 max-h-48 object-cover" />
+                  <p id="capturedMetaText" class="text-[10px] text-emerald-700 font-mono"></p>
+                </div>
+
+                <button type="button" id="openLiveCamBtn" onclick="startLiveCamera()"
+                  class="w-full py-2.5 bg-slate-900 hover:bg-slate-800 text-white font-semibold rounded-lg flex items-center justify-center gap-1.5">
+                  <span>📷 Mở Camera trực tiếp</span>
+                </button>
               </div>
+
               <div>
                 <label class="font-semibold text-slate-700 block mb-1">Ghi chú hiện trường</label>
                 <textarea id="chkNote" rows="2" placeholder="Nhập ghi chú chi tiết..." class="w-full p-2.5 rounded-lg border border-slate-300"></textarea>
               </div>
-              <button type="submit" class="w-full py-3 bg-blue-900 hover:bg-blue-800 text-white font-semibold rounded-xl shadow">
+              <button type="submit" id="chkSubmitBtn" class="w-full py-3 bg-blue-900 hover:bg-blue-800 text-white font-semibold rounded-xl shadow">
                 Lưu kết quả Check ca
               </button>
             </form>
@@ -253,11 +293,12 @@
               <table class="w-full text-left border-collapse text-xs">
                 <thead>
                   <tr class="bg-slate-100 text-slate-700 border-b border-slate-200">
-                    <th class="p-2.5">Thời gian</th>
+                    <th class="p-2.5">Bắt đầu → Kết thúc</th>
                     <th class="p-2.5">Bộ phận</th>
                     <th class="p-2.5">Điểm QR</th>
                     <th class="p-2.5">Kết quả</th>
                     <th class="p-2.5">Đánh giá</th>
+                    <th class="p-2.5">Tọa độ GPS</th>
                     <th class="p-2.5">Người kiểm tra</th>
                   </tr>
                 </thead>
@@ -323,6 +364,17 @@
           <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
             <h3 class="font-bold text-base text-slate-900 mb-3">Báo cáo Sự cố & Sửa chữa Mới</h3>
             <form id="incidentForm" class="space-y-3 text-xs">
+              <div class="grid grid-cols-2 gap-2 bg-slate-50 p-2.5 rounded-xl border border-slate-200">
+                <div>
+                  <label class="font-semibold text-slate-600 block mb-1">⏱️ Giờ bắt đầu</label>
+                  <input type="text" id="incStartTime" readonly class="w-full p-2 rounded-lg border border-slate-200 bg-white font-mono text-blue-900 font-semibold text-[11px]" />
+                </div>
+                <div>
+                  <label class="font-semibold text-slate-600 block mb-1">🏁 Giờ kết thúc</label>
+                  <input type="text" id="incEndTime" readonly placeholder="Tự động chốt..." class="w-full p-2 rounded-lg border border-slate-200 bg-white font-mono text-emerald-700 font-semibold text-[11px]" />
+                </div>
+              </div>
+
               <div>
                 <label class="font-semibold text-slate-700 block mb-1">Bộ phận phụ trách</label>
                 <select id="incDept" class="w-full p-2.5 rounded-lg border border-slate-300 bg-white">
@@ -337,12 +389,19 @@
                 <input type="text" id="incCheckpoint" placeholder="VD: QR-KT-001" class="w-full p-2.5 rounded-lg border border-slate-300" />
               </div>
               <div>
-                <label class="font-semibold text-slate-700 block mb-1">Mô tả sự cố</label>
+                <label class="font-semibold text-slate-700 block mb-1">Mô tả sự cố <span class="text-red-600">*</span></label>
                 <textarea id="incDesc" required rows="2" placeholder="Mô tả tình trạng hư hỏng/bất thường..." class="w-full p-2.5 rounded-lg border border-slate-300"></textarea>
               </div>
               <div>
                 <label class="font-semibold text-slate-700 block mb-1">Biện pháp xử lý</label>
                 <textarea id="incAction" rows="2" placeholder="Phương án khắc phục..." class="w-full p-2.5 rounded-lg border border-slate-300"></textarea>
+              </div>
+              <div>
+                <label class="font-semibold text-slate-700 block mb-1">Tọa độ GPS hiện trường (Bắt buộc) <span class="text-red-600">*</span></label>
+                <div class="flex gap-1">
+                  <input type="text" id="incGps" readonly placeholder="Chưa có GPS" class="w-full p-2.5 rounded-lg border border-slate-200 bg-slate-50 text-[11px] font-mono" />
+                  <button type="button" onclick="getGpsLocation('incGps')" class="px-3 bg-slate-800 hover:bg-slate-700 text-white rounded-lg shrink-0">📍 Lấy GPS</button>
+                </div>
               </div>
               <div class="grid grid-cols-2 gap-2">
                 <div>
@@ -387,7 +446,7 @@
         </div>
       </section>
 
-      <!-- TAB 5: QUỸ BẢO TRÌ (TÁCH RIÊNG) -->
+      <!-- TAB 5: QUỸ BẢO TRÌ -->
       <section id="tab-maint_finance" class="tab-panel hidden space-y-6">
         <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
           <div class="flex items-center justify-between mb-3">
@@ -463,7 +522,7 @@
         </div>
       </section>
 
-      <!-- TAB 6: QUỸ VẬN HÀNH (TÁCH RIÊNG) -->
+      <!-- TAB 6: QUỸ VẬN HÀNH -->
       <section id="tab-ops_finance" class="tab-panel hidden space-y-6">
         <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
           <div class="flex items-center justify-between mb-3">
@@ -640,7 +699,6 @@
   </div>
 
   <script>
-    // KẾT NỐI TRỰC TIẾP VỚI GOOGLE APPS SCRIPT CỦA NGUYEN HUE OPS
     const API_URL = "https://script.google.com/macros/s/AKfycbyQvCXoaojXq7cnqqP-rnmioraz-abyqKurZSEGzXp0q3-us7z-szq5GRTy0mvVRtJzvA/exec";
 
     let currentUser = null;
@@ -648,12 +706,37 @@
     let selectedProject = "ALL";
     let selectedDept = "ALL";
     let html5QrCode = null;
+    let liveMediaStream = null;
+    let capturedPhotoDataUrl = "";
+    let chkStartDateObj = null;
+    let incStartDateObj = null;
     let workChartInstance = null;
     let budgetChartInstance = null;
     let checklist12mChartInstance = null;
     let maint12mChartInstance = null;
 
-    // Tự động đăng nhập nếu đã lưu phiên
+    function formatLocalDateTime(d) {
+      const pad = n => String(n).padStart(2, "0");
+      return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+    }
+
+    function resetChecklistSession() {
+      chkStartDateObj = new Date();
+      document.getElementById("chkStartTime").value = formatLocalDateTime(chkStartDateObj);
+      document.getElementById("chkEndTime").value = "";
+      capturedPhotoDataUrl = "";
+      document.getElementById("capturedPreviewBox").classList.add("hidden");
+      document.getElementById("capturedImgPreview").src = "";
+      getGpsLocation("chkGps");
+    }
+
+    function resetIncidentSession() {
+      incStartDateObj = new Date();
+      document.getElementById("incStartTime").value = formatLocalDateTime(incStartDateObj);
+      document.getElementById("incEndTime").value = "";
+      getGpsLocation("incGps");
+    }
+
     window.addEventListener("DOMContentLoaded", () => {
       const savedEmail = localStorage.getItem("nh_ops_email");
       const urlParams = new URLSearchParams(window.location.search);
@@ -696,6 +779,8 @@
 
         setupUserInterface();
         renderAllViews();
+        resetChecklistSession();
+        resetIncidentSession();
 
         const pendingQr = sessionStorage.getItem("pending_qr");
         if (pendingQr) {
@@ -704,7 +789,7 @@
           const sel = document.getElementById("chkCheckpoint");
           if ([...sel.options].some(o => o.value === pendingQr)) {
             sel.value = pendingQr;
-            onCheckpointSelect();
+            onCheckpointSelect(true);
           }
         }
       } catch (err) {
@@ -780,6 +865,12 @@
           b.classList.add("text-slate-600");
         }
       });
+      if (tabId === "checklist" && !document.getElementById("chkStartTime").value) {
+        resetChecklistSession();
+      }
+      if (tabId === "incident" && !document.getElementById("incStartTime").value) {
+        resetIncidentSession();
+      }
     }
 
     function filterRows(rows) {
@@ -794,7 +885,6 @@
       return Number(num || 0).toLocaleString("vi-VN") + " ₫";
     }
 
-    // Hàm tách tháng (1-12) chuẩn từ chuỗi ngày YYYY-MM-DD hoặc DD/MM/YYYY
     function extractMonth(dateVal) {
       if (!dateVal) return null;
       const str = String(dateVal).trim();
@@ -817,42 +907,42 @@
       const maintExps = filterRows(db.Maintenance_Expenses);
       const opsExps = filterRows(db.Operations_Expenses);
 
-      // KPIs
       document.getElementById("kpiChecklist").textContent = checklists.length;
       document.getElementById("kpiPlan").textContent = plans.length;
       const openInc = incidents.filter(i => i.Trang_Thai !== "Hoàn tất").length;
       document.getElementById("kpiIncident").textContent = openInc;
 
       const maintTotal = maintBudgets.reduce((s, r) => s + Number(r.So_Tien_Du_Toan || 0), 0);
-      const maintSpent = maintExps.filter(e => e.Trang_Thai_Duyet === "Đã duyệt").reduce((s, r) => s + Number(r.So_Tien_Thuc_Te || 0), 0);
+      const maintSpent = maintExps.filter(e => e.Trang_Thai_Duyet === "Đã duyệt").reduce((s, r) => s + Number(e.So_Tien_Thuc_Te || 0), 0);
       const opsTotal = opsBudgets.reduce((s, r) => s + Number(r.So_Tien_Du_Toan || 0), 0);
-      const opsSpent = opsExps.filter(e => e.Trang_Thai_Duyet === "Đã duyệt").reduce((s, r) => s + Number(r.So_Tien_Thuc_Te || 0), 0);
+      const opsSpent = opsExps.filter(e => e.Trang_Thai_Duyet === "Đã duyệt").reduce((s, r) => s + Number(e.So_Tien_Thuc_Te || 0), 0);
 
       document.getElementById("kpiMaintBal").textContent = formatVND(maintTotal - maintSpent);
       document.getElementById("kpiOpsBal").textContent = formatVND(opsTotal - opsSpent);
       document.getElementById("kpiTotalSpent").textContent = formatVND(maintSpent + opsSpent);
 
-      // Render Charts (4 biểu đồ)
       renderCharts(checklists, plans, incidents, maintTotal, maintSpent, opsTotal, opsSpent, maintExps);
 
-      // Dropdown Checkpoints
       const chkSel = document.getElementById("chkCheckpoint");
+      const prevVal = chkSel.value;
       chkSel.innerHTML = checkpoints.map(c => `<option value="${c.Checkpoint_ID}">${c.Checkpoint_ID} - ${c.Ten_Diem_Kiem_Tra} (${c.Bo_Phan})</option>`).join("");
-      onCheckpointSelect();
+      if (prevVal && [...chkSel.options].some(o => o.value === prevVal)) chkSel.value = prevVal;
+      onCheckpointSelect(false);
 
-      // Table Daily_Checklist
-      document.getElementById("checklistTableBody").innerHTML = checklists.slice().reverse().map(r => `
+      document.getElementById("checklistTableBody").innerHTML = checklists.slice().reverse().map(r => {
+        const timeStr = r.Gio_Bat_Dau && r.Gio_Ket_Thuc ? `${r.Gio_Bat_Dau} → ${r.Gio_Ket_Thuc}` : (r.Ngay_Gio || "");
+        return `
         <tr>
-          <td class="p-2.5">${r.Ngay_Gio || ""}</td>
+          <td class="p-2.5 font-mono text-[11px]">${timeStr}</td>
           <td class="p-2.5 font-medium">${r.Bo_Phan || ""}</td>
           <td class="p-2.5 font-mono text-blue-800">${r.Checkpoint_ID || ""}</td>
           <td class="p-2.5 font-semibold">${r.Ket_Qua_Do || ""}</td>
           <td class="p-2.5"><span class="px-2 py-0.5 rounded-full text-[11px] font-semibold ${r.Danh_Gia === 'Bất thường' ? 'bg-red-100 text-red-700' : 'bg-emerald-100 text-emerald-700'}">${r.Danh_Gia || ""}</span></td>
+          <td class="p-2.5 font-mono text-[11px] text-slate-600">${r.Toa_Do_GPS || ""}</td>
           <td class="p-2.5 text-slate-500">${r.Nguoi_Kiem_Tra || ""}</td>
         </tr>
-      `).join("");
+      `}).join("");
 
-      // Table Operation_Plan
       document.getElementById("planTableBody").innerHTML = plans.map(r => `
         <tr>
           <td class="p-2.5 font-mono">${r.Plan_ID || ""}</td>
@@ -866,7 +956,6 @@
         </tr>
       `).join("");
 
-      // Table Routine_Log
       document.getElementById("routineTableBody").innerHTML = routines.map(r => `
         <tr>
           <td class="p-2.5 font-mono">${r.Routine_ID || ""}</td>
@@ -878,7 +967,6 @@
         </tr>
       `).join("");
 
-      // Table Incident_Repair_Log
       document.getElementById("incidentTableBody").innerHTML = incidents.slice().reverse().map(r => `
         <tr>
           <td class="p-2.5 font-mono">${r.Incident_ID || ""}</td>
@@ -890,7 +978,6 @@
         </tr>
       `).join("");
 
-      // Maintenance Finance
       document.getElementById("maintBudgetBody").innerHTML = maintBudgets.map(r => {
         const spent = maintExps.filter(e => e.Budget_ID === r.Budget_ID && e.Trang_Thai_Duyet === "Đã duyệt").reduce((s, e) => s + Number(e.So_Tien_Thuc_Te || 0), 0);
         const est = Number(r.So_Tien_Du_Toan || 0);
@@ -916,7 +1003,6 @@
         </tr>
       `).join("");
 
-      // Operations Finance
       document.getElementById("opsBudgetBody").innerHTML = opsBudgets.map(r => {
         const spent = opsExps.filter(e => e.Budget_ID === r.Budget_ID && e.Trang_Thai_Duyet === "Đã duyệt").reduce((s, e) => s + Number(e.So_Tien_Thuc_Te || 0), 0);
         const est = Number(r.So_Tien_Du_Toan || 0);
@@ -942,7 +1028,6 @@
         </tr>
       `).join("");
 
-      // Checkpoints Table
       document.getElementById("checkpointsTableBody").innerHTML = checkpoints.map(c => `
         <tr>
           <td class="p-2.5 font-mono font-bold text-blue-900">${c.Checkpoint_ID}</td>
@@ -956,7 +1041,6 @@
         </tr>
       `).join("");
 
-      // Admin Tables
       if (currentUser.Role === "Super_Admin") {
         document.getElementById("projectsTableBody").innerHTML = (db.Projects || []).map(p => `
           <tr>
@@ -986,7 +1070,6 @@
       const incOpen = incidents.filter(i => i.Trang_Thai !== "Hoàn tất").length;
       const incDone = incidents.filter(i => i.Trang_Thai === "Hoàn tất").length;
 
-      // Biểu đồ 1: Tiến độ Công việc Vận hành
       if (workChartInstance) workChartInstance.destroy();
       workChartInstance = new Chart(document.getElementById("workChart"), {
         type: "bar",
@@ -1002,7 +1085,6 @@
         options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
       });
 
-      // Biểu đồ 2: Đối chiếu Ngân sách 2 Quỹ
       if (budgetChartInstance) budgetChartInstance.destroy();
       budgetChartInstance = new Chart(document.getElementById("budgetChart"), {
         type: "bar",
@@ -1017,63 +1099,45 @@
         options: { responsive: true, maintainAspectRatio: false }
       });
 
-      // Chuẩn bị dữ liệu 12 tháng (T1 -> T12)
       const monthLabels = ["T1", "T2", "T3", "T4", "T5", "T6", "T7", "T8", "T9", "T10", "T11", "T12"];
       const chkOk12 = Array(12).fill(0);
       const chkErr12 = Array(12).fill(0);
 
       checklists.forEach(c => {
-        const m = extractMonth(c.Ngay_Gio);
+        const m = extractMonth(c.Ngay_Gio || c.Gio_Bat_Dau);
         if (m >= 1 && m <= 12) {
           if (c.Danh_Gia === "Bất thường") chkErr12[m - 1]++;
           else chkOk12[m - 1]++;
         }
       });
 
-      // Biểu đồ 3: Công việc Checklist 12 tháng
       if (checklist12mChartInstance) checklist12mChartInstance.destroy();
       checklist12mChartInstance = new Chart(document.getElementById("checklist12mChart"), {
         type: "bar",
         data: {
           labels: monthLabels,
           datasets: [
-            {
-              label: "Check Đạt",
-              data: chkOk12,
-              backgroundColor: "#16a34a",
-              borderRadius: 4
-            },
-            {
-              label: "Check Lỗi",
-              data: chkErr12,
-              backgroundColor: "#dc2626",
-              borderRadius: 4
-            }
+            { label: "Check Đạt", data: chkOk12, backgroundColor: "#16a34a", borderRadius: 4 },
+            { label: "Check Lỗi", data: chkErr12, backgroundColor: "#dc2626", borderRadius: 4 }
           ]
         },
         options: {
           responsive: true,
           maintainAspectRatio: false,
-          scales: {
-            y: { beginAtZero: true, ticks: { precision: 0 } }
-          }
+          scales: { y: { beginAtZero: true, ticks: { precision: 0 } } }
         }
       });
 
-      // Tính chi tiêu Quỹ Bảo trì 12 tháng
       const maintMonthlySpent = Array(12).fill(0);
       (maintExps || []).forEach(e => {
         if (e.Trang_Thai_Duyet === "Đã duyệt") {
           const m = extractMonth(e.Ngay_Chi);
-          if (m >= 1 && m <= 12) {
-            maintMonthlySpent[m - 1] += Number(e.So_Tien_Thuc_Te || 0);
-          }
+          if (m >= 1 && m <= 12) maintMonthlySpent[m - 1] += Number(e.So_Tien_Thuc_Te || 0);
         }
       });
       const avgMonthlyMaintBudget = Math.round(maintTotal / 12);
       const maintMonthlyPlanLine = Array(12).fill(avgMonthlyMaintBudget);
 
-      // Biểu đồ 4: Sử dụng Nguồn Quỹ Bảo trì 12 tháng
       if (maint12mChartInstance) maint12mChartInstance.destroy();
       maint12mChartInstance = new Chart(document.getElementById("maint12mChart"), {
         type: "bar",
@@ -1113,20 +1177,18 @@
           scales: {
             y: {
               beginAtZero: true,
-              ticks: {
-                callback: (val) => Number(val).toLocaleString("vi-VN")
-              }
+              ticks: { callback: (val) => Number(val).toLocaleString("vi-VN") }
             }
           }
         }
       });
     }
 
-    // Logic kiểm tra ngưỡng cảnh báo tự động
-    function onCheckpointSelect() {
+    function onCheckpointSelect(resetTimer) {
       const id = document.getElementById("chkCheckpoint").value;
       const cp = (db.Checkpoints || []).find(c => c.Checkpoint_ID === id);
       const hint = document.getElementById("chkStandardHint");
+      if (resetTimer) resetChecklistSession();
       if (!cp) { hint.textContent = ""; return; }
       if (cp.Nguong_Min !== "" && cp.Nguong_Max !== "") {
         hint.textContent = `Chuẩn: ${cp.Gia_Tri_Chuan} ${cp.Don_Vi_Do} (Ngưỡng cho phép: ${cp.Nguong_Min} - ${cp.Nguong_Max})`;
@@ -1149,17 +1211,92 @@
       }
     }
 
-    function getGpsLocation() {
-      const gpsInput = document.getElementById("chkGps");
+    function isValidGps(val) {
+      return /^-?\d+\.\d+\s*,\s*-?\d+\.\d+$/.test((val || "").trim());
+    }
+
+    function getGpsLocation(targetInputId) {
+      const gpsInput = document.getElementById(targetInputId);
       if (!navigator.geolocation) {
-        alert("Trình duyệt không hỗ trợ GPS.");
+        gpsInput.value = "";
+        alert("Trình duyệt không hỗ trợ định vị GPS.");
         return;
       }
       gpsInput.value = "Đang định vị...";
       navigator.geolocation.getCurrentPosition(
-        pos => { gpsInput.value = `${pos.coords.latitude.toFixed(5)}, ${pos.coords.longitude.toFixed(5)}`; },
-        () => { gpsInput.value = "Không lấy được GPS"; }
+        pos => {
+          gpsInput.value = `${pos.coords.latitude.toFixed(6)}, ${pos.coords.longitude.toFixed(6)}`;
+        },
+        () => {
+          gpsInput.value = "";
+          alert("Không lấy được tọa độ GPS! Vui lòng bật quyền Vị trí (Location) trên trình duyệt để gửi phiếu.");
+        },
+        { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
       );
+    }
+
+    // CAMERA TRỰC TIẾP (CHẶN CHỌN FILE TỪ THƯ VIỆN)
+    async function startLiveCamera() {
+      const gpsVal = document.getElementById("chkGps").value;
+      if (!isValidGps(gpsVal)) {
+        getGpsLocation("chkGps");
+      }
+      const box = document.getElementById("liveCamBox");
+      const video = document.getElementById("liveVideo");
+      try {
+        liveMediaStream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: { ideal: "environment" }, width: { ideal: 1280 }, height: { ideal: 720 } },
+          audio: false
+        });
+        video.srcObject = liveMediaStream;
+        box.classList.remove("hidden");
+        document.getElementById("openLiveCamBtn").classList.add("hidden");
+      } catch (err) {
+        alert("Không thể mở Camera trực tiếp (" + err.message + "). Vui lòng cấp quyền Camera cho trình duyệt.");
+      }
+    }
+
+    function stopLiveCamera() {
+      if (liveMediaStream) {
+        liveMediaStream.getTracks().forEach(t => t.stop());
+        liveMediaStream = null;
+      }
+      document.getElementById("liveCamBox").classList.add("hidden");
+      document.getElementById("openLiveCamBtn").classList.remove("hidden");
+    }
+
+    function captureLivePhoto() {
+      const video = document.getElementById("liveVideo");
+      const canvas = document.getElementById("liveCanvas");
+      if (!video.videoWidth) return;
+
+      const maxW = 800;
+      const scale = Math.min(1, maxW / video.videoWidth);
+      canvas.width = Math.round(video.videoWidth * scale);
+      canvas.height = Math.round(video.videoHeight * scale);
+
+      const ctx = canvas.getContext("2d");
+      ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+
+      // Đóng dấu watermark ngày giờ & GPS trực tiếp lên ảnh hiện trường
+      const nowStr = formatLocalDateTime(new Date());
+      const gpsStr = document.getElementById("chkGps").value || "GPS pending";
+      const cpId = document.getElementById("chkCheckpoint").value;
+      ctx.fillStyle = "rgba(15, 23, 42, 0.72)";
+      ctx.fillRect(0, canvas.height - 42, canvas.width, 42);
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "bold 12px monospace";
+      ctx.fillText(`${cpId} | ${nowStr}`, 10, canvas.height - 24);
+      ctx.fillStyle = "#fde047";
+      ctx.fillText(`GPS: ${gpsStr} | ${currentUser.Email}`, 10, canvas.height - 8);
+
+      capturedPhotoDataUrl = canvas.toDataURL("image/jpeg", 0.72);
+      document.getElementById("capturedImgPreview").src = capturedPhotoDataUrl;
+      document.getElementById("capturedMetaText").textContent = `Đã chụp trực tiếp lúc ${nowStr} • GPS: ${gpsStr}`;
+      document.getElementById("capturedPreviewBox").classList.remove("hidden");
+      document.getElementById("openLiveCamBtn").innerHTML = "<span>🔄 Chụp lại ảnh hiện trường</span>";
+
+      stopLiveCamera();
     }
 
     function toggleQrScanner() {
@@ -1178,14 +1315,14 @@
           const sel = document.getElementById("chkCheckpoint");
           if ([...sel.options].some(o => o.value === code)) {
             sel.value = code;
-            onCheckpointSelect();
+            onCheckpointSelect(true);
             alert("Đã nhận diện điểm kiểm tra: " + code);
           } else {
             alert("Mã QR quét được: " + code);
           }
           stopQrScanner();
         }
-      ).catch(err => alert("Không mở được camera: " + err));
+      ).catch(err => alert("Không mở được camera quét QR: " + err));
     }
 
     function stopQrScanner() {
@@ -1214,61 +1351,105 @@
       return (db.Projects && db.Projects[0]) ? db.Projects[0].Project_ID : "PRJ-ASCENTIA";
     }
 
-    // Submit Check ca
+    // SUBMIT CHECK CA (BẮT BUỘC GIỜ BẮT ĐẦU/KẾT THÚC + GPS + ẢNH CHỤP TRỰC TIẾP)
     document.getElementById("checklistForm").addEventListener("submit", async (e) => {
       e.preventDefault();
-      const cpId = document.getElementById("chkCheckpoint").value;
-      const cp = (db.Checkpoints || []).find(c => c.Checkpoint_ID === cpId) || {};
-      const photoFile = document.getElementById("chkPhoto").files[0];
-      const now = new Date();
-      const ts = now.toISOString().replace("T", " ").slice(0, 19);
+      const gpsVal = document.getElementById("chkGps").value;
+      if (!isValidGps(gpsVal)) {
+        alert("⚠️ Bắt buộc phải có tọa độ GPS hợp lệ trước khi gửi phiếu! Hệ thống đang thử định vị lại...");
+        getGpsLocation("chkGps");
+        return;
+      }
+      if (!capturedPhotoDataUrl) {
+        alert("⚠️ Bắt buộc phải mở Camera chụp ảnh trực tiếp tại hiện trường trước khi gửi phiếu!");
+        return;
+      }
 
-      const row = {
-        Check_ID: "CHK-" + Date.now().toString().slice(-6),
-        Project_ID: cp.Project_ID || getActiveProjectId(),
-        Bo_Phan: cp.Bo_Phan || "Ky_Thuat",
-        Ngay_Gio: ts,
-        Ca_Truc: document.getElementById("chkShift").value,
-        Checkpoint_ID: cpId,
-        Nguoi_Kiem_Tra: currentUser.Email,
-        Ket_Qua_Do: document.getElementById("chkValue").value,
-        Danh_Gia: document.getElementById("chkStatus").value,
-        Ghi_Chu: document.getElementById("chkNote").value,
-        Anh_Chup_Live: photoFile ? photoFile.name : "Chụp hiện trường",
-        Toa_Do_GPS: document.getElementById("chkGps").value
-      };
+      const endObj = new Date();
+      const startStr = document.getElementById("chkStartTime").value || formatLocalDateTime(endObj);
+      const endStr = formatLocalDateTime(endObj);
+      document.getElementById("chkEndTime").value = endStr;
+      const durationSec = chkStartDateObj ? Math.max(1, Math.round((endObj - chkStartDateObj) / 1000)) : 0;
 
-      const result = await postToSheet("Daily_Checklist", row);
-      alert(result.message);
-      if (result.status === "ok") {
-        e.target.reset();
-        await refreshData();
+      const btn = document.getElementById("chkSubmitBtn");
+      btn.disabled = true;
+      btn.textContent = "⏳ Đang lưu phiếu & ảnh hiện trường...";
+
+      try {
+        const cpId = document.getElementById("chkCheckpoint").value;
+        const cp = (db.Checkpoints || []).find(c => c.Checkpoint_ID === cpId) || {};
+        const noteText = document.getElementById("chkNote").value.trim();
+
+        const row = {
+          Check_ID: "CHK-" + Date.now().toString().slice(-6),
+          Project_ID: cp.Project_ID || getActiveProjectId(),
+          Bo_Phan: cp.Bo_Phan || "Ky_Thuat",
+          Ngay_Gio: endStr,
+          Gio_Bat_Dau: startStr,
+          Gio_Ket_Thuc: endStr,
+          Thoi_Gian_Thuc_Hien_Giay: durationSec,
+          Ca_Truc: document.getElementById("chkShift").value,
+          Checkpoint_ID: cpId,
+          Nguoi_Kiem_Tra: currentUser.Email,
+          Ket_Qua_Do: document.getElementById("chkValue").value,
+          Danh_Gia: document.getElementById("chkStatus").value,
+          Ghi_Chu: `[Bắt đầu: ${startStr.slice(11)} - Kết thúc: ${endStr.slice(11)} (${durationSec}s)] ${noteText}`.trim(),
+          Anh_Chup_Live: capturedPhotoDataUrl,
+          Toa_Do_GPS: gpsVal
+        };
+
+        const result = await postToSheet("Daily_Checklist", row);
+        alert(result.message);
+        if (result.status === "ok") {
+          e.target.reset();
+          resetChecklistSession();
+          await refreshData();
+        }
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Lưu kết quả Check ca";
       }
     });
 
-    // Submit Sự cố
+    // SUBMIT SỰ CỐ (BẮT BUỘC GIỜ BẮT ĐẦU/KẾT THÚC + GPS)
     document.getElementById("incidentForm").addEventListener("submit", async (e) => {
       e.preventDefault();
-      const today = new Date().toISOString().slice(0, 10);
+      const gpsVal = document.getElementById("incGps").value;
+      if (!isValidGps(gpsVal)) {
+        alert("⚠️ Bắt buộc phải có tọa độ GPS hợp lệ trước khi gửi phiếu sự cố!");
+        getGpsLocation("incGps");
+        return;
+      }
+
+      const endObj = new Date();
+      const startStr = document.getElementById("incStartTime").value || formatLocalDateTime(endObj);
+      const endStr = formatLocalDateTime(endObj);
+      document.getElementById("incEndTime").value = endStr;
+      const today = endStr.slice(0, 10);
       const status = document.getElementById("incStatus").value;
+
       const row = {
         Incident_ID: "INC-" + Date.now().toString().slice(-6),
         Project_ID: getActiveProjectId(),
         Bo_Phan: document.getElementById("incDept").value,
         Checkpoint_ID: document.getElementById("incCheckpoint").value,
         Ngay_Phat_Hien: today,
-        Nguon_Phat_Hien: "Web App vanhue.id.vn",
-        Mo_Ta_Su_Co: document.getElementById("incDesc").value,
+        Gio_Bat_Dau: startStr,
+        Gio_Ket_Thuc: endStr,
+        Nguon_Phat_Hien: `Web App vanhue.id.vn (GPS: ${gpsVal})`,
+        Mo_Ta_Su_Co: `[${startStr.slice(11)} → ${endStr.slice(11)}] ` + document.getElementById("incDesc").value,
         Nguyen_Nhan: "",
         Bien_Phap_Xu_Ly: document.getElementById("incAction").value,
         Nguoi_Phu_Trach: document.getElementById("incOwner").value,
-        Ngay_Hoan_Thanh: status === "Hoàn tất" ? today : "",
-        Trang_Thai: status
+        Ngay_Hoan_Thanh: status === "Hoàn tất" ? endStr : "",
+        Trang_Thai: status,
+        Toa_Do_GPS: gpsVal
       };
       const result = await postToSheet("Incident_Repair_Log", row);
       alert(result.message);
       if (result.status === "ok") {
         e.target.reset();
+        resetIncidentSession();
         await refreshData();
       }
     });
@@ -1292,10 +1473,7 @@
       };
       const result = await postToSheet("Maintenance_Expenses", row);
       alert(result.message);
-      if (result.status === "ok") {
-        e.target.reset();
-        await refreshData();
-      }
+      if (result.status === "ok") { e.target.reset(); await refreshData(); }
     });
 
     // Submit Chi phí Vận hành
@@ -1317,10 +1495,7 @@
       };
       const result = await postToSheet("Operations_Expenses", row);
       alert(result.message);
-      if (result.status === "ok") {
-        e.target.reset();
-        await refreshData();
-      }
+      if (result.status === "ok") { e.target.reset(); await refreshData(); }
     });
 
     // Admin Forms
@@ -1358,7 +1533,6 @@
       if (result.status === "ok") { e.target.reset(); await refreshData(); }
     });
 
-    // Xuất dữ liệu ra file CSV có BOM UTF-8 cho Excel
     function exportTableCsv(tableName) {
       const rows = filterRows(db[tableName]);
       if (!rows.length) { alert("Không có dữ liệu để xuất."); return; }
