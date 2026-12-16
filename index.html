@@ -197,7 +197,6 @@
                 <p id="chkStandardHint" class="text-[11px] text-blue-700 mt-1"></p>
               </div>
 
-              <!-- GIỜ BẮT ĐẦU & GIỜ KẾT THÚC TỰ ĐỘNG -->
               <div class="grid grid-cols-2 gap-2 bg-slate-50 p-2.5 rounded-xl border border-slate-200">
                 <div>
                   <label class="font-semibold text-slate-600 block mb-1">⏱️ Giờ bắt đầu</label>
@@ -242,33 +241,31 @@
                 </div>
               </div>
 
-              <!-- CHỤP TỪ 1 ĐẾN 3 ẢNH TRỰC TIẾP TỪ CAMERA (KHÔNG CHO CHỌN FILE) -->
+              <!-- CHỤP 1-3 ẢNH TRỰC TIẾP CHECK CA -->
               <div class="bg-blue-50/70 p-3 rounded-xl border border-blue-200 space-y-2">
                 <div class="flex items-center justify-between">
-                  <label class="font-semibold text-slate-800">📸 Ảnh thực tế hiện trường (<span id="photoCountLabel">0</span>/3) <span class="text-red-600">*</span></label>
+                  <label class="font-semibold text-slate-800">📸 Ảnh thực tế hiện trường (<span id="chkPhotoCountLabel">0</span>/3) <span class="text-red-600">*</span></label>
                   <span class="text-[10px] px-1.5 py-0.5 rounded bg-red-100 text-red-700 font-semibold">Chặn chọn file</span>
                 </div>
 
-                <div id="liveCamBox" class="hidden space-y-2">
-                  <video id="liveVideo" autoplay playsinline class="w-full rounded-lg bg-black max-h-56 object-cover"></video>
+                <div id="chkLiveCamBox" class="hidden space-y-2">
+                  <video id="chkLiveVideo" autoplay playsinline class="w-full rounded-lg bg-black max-h-56 object-cover"></video>
                   <div class="flex gap-2">
-                    <button type="button" onclick="captureLivePhoto()" class="flex-1 py-2 bg-emerald-600 hover:bg-emerald-500 text-white font-semibold rounded-lg">
+                    <button type="button" onclick="captureLivePhoto('chk')" class="flex-1 py-2 bg-emerald-600 hover:bg-emerald-500 text-white font-semibold rounded-lg">
                       📸 Chụp ảnh này
                     </button>
-                    <button type="button" onclick="stopLiveCamera()" class="px-3 py-2 bg-slate-700 text-white rounded-lg">
+                    <button type="button" onclick="stopLiveCamera('chk')" class="px-3 py-2 bg-slate-700 text-white rounded-lg">
                       Đóng
                     </button>
                   </div>
                 </div>
 
-                <canvas id="liveCanvas" class="hidden"></canvas>
-
-                <div id="capturedGalleryBox" class="hidden space-y-1.5">
-                  <div id="capturedPhotosGrid" class="grid grid-cols-3 gap-2"></div>
-                  <p id="capturedMetaText" class="text-[10px] text-emerald-700 font-mono"></p>
+                <div id="chkCapturedGalleryBox" class="hidden space-y-1.5">
+                  <div id="chkCapturedPhotosGrid" class="grid grid-cols-3 gap-2"></div>
+                  <p id="chkCapturedMetaText" class="text-[10px] text-emerald-700 font-mono"></p>
                 </div>
 
-                <button type="button" id="openLiveCamBtn" onclick="startLiveCamera()"
+                <button type="button" id="chkOpenLiveCamBtn" onclick="startLiveCamera('chk')"
                   class="w-full py-2.5 bg-slate-900 hover:bg-slate-800 text-white font-semibold rounded-lg flex items-center justify-center gap-1.5">
                   <span>📷 Mở Camera chụp trực tiếp (0/3 ảnh)</span>
                 </button>
@@ -379,19 +376,22 @@
                 </div>
               </div>
 
-              <div>
-                <label class="font-semibold text-slate-700 block mb-1">Bộ phận phụ trách</label>
-                <select id="incDept" class="w-full p-2.5 rounded-lg border border-slate-300 bg-white">
-                  <option value="Ky_Thuat">Kỹ thuật</option>
-                  <option value="An_Ninh">An ninh</option>
-                  <option value="Ve_Sinh">Vệ sinh</option>
-                  <option value="Dich_Vu">Dịch vụ</option>
-                </select>
+              <div class="grid grid-cols-2 gap-2">
+                <div>
+                  <label class="font-semibold text-slate-700 block mb-1">Bộ phận phụ trách</label>
+                  <select id="incDept" class="w-full p-2.5 rounded-lg border border-slate-300 bg-white">
+                    <option value="Ky_Thuat">Kỹ thuật</option>
+                    <option value="An_Ninh">An ninh</option>
+                    <option value="Ve_Sinh">Vệ sinh</option>
+                    <option value="Dich_Vu">Dịch vụ</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="font-semibold text-slate-700 block mb-1">Điểm QR / Thiết bị</label>
+                  <input type="text" id="incCheckpoint" placeholder="VD: QR-KT-004" class="w-full p-2.5 rounded-lg border border-slate-300" />
+                </div>
               </div>
-              <div>
-                <label class="font-semibold text-slate-700 block mb-1">Điểm QR / Thiết bị liên quan</label>
-                <input type="text" id="incCheckpoint" placeholder="VD: QR-KT-001" class="w-full p-2.5 rounded-lg border border-slate-300" />
-              </div>
+
               <div>
                 <label class="font-semibold text-slate-700 block mb-1">Mô tả sự cố <span class="text-red-600">*</span></label>
                 <textarea id="incDesc" required rows="2" placeholder="Mô tả tình trạng hư hỏng/bất thường..." class="w-full p-2.5 rounded-lg border border-slate-300"></textarea>
@@ -407,6 +407,37 @@
                   <button type="button" onclick="getGpsLocation('incGps')" class="px-3 bg-slate-800 hover:bg-slate-700 text-white rounded-lg shrink-0">📍 Lấy GPS</button>
                 </div>
               </div>
+
+              <!-- CHỤP 1-3 ẢNH TRỰC TIẾP SỰ CỐ (CHẶN CHỌN FILE) -->
+              <div class="bg-red-50/70 p-3 rounded-xl border border-red-200 space-y-2">
+                <div class="flex items-center justify-between">
+                  <label class="font-semibold text-slate-800">📸 Ảnh hiện trường sự cố (<span id="incPhotoCountLabel">0</span>/3) <span class="text-red-600">*</span></label>
+                  <span class="text-[10px] px-1.5 py-0.5 rounded bg-red-100 text-red-700 font-semibold">Chặn chọn file</span>
+                </div>
+
+                <div id="incLiveCamBox" class="hidden space-y-2">
+                  <video id="incLiveVideo" autoplay playsinline class="w-full rounded-lg bg-black max-h-56 object-cover"></video>
+                  <div class="flex gap-2">
+                    <button type="button" onclick="captureLivePhoto('inc')" class="flex-1 py-2 bg-emerald-600 hover:bg-emerald-500 text-white font-semibold rounded-lg">
+                      📸 Chụp ảnh sự cố này
+                    </button>
+                    <button type="button" onclick="stopLiveCamera('inc')" class="px-3 py-2 bg-slate-700 text-white rounded-lg">
+                      Đóng
+                    </button>
+                  </div>
+                </div>
+
+                <div id="incCapturedGalleryBox" class="hidden space-y-1.5">
+                  <div id="incCapturedPhotosGrid" class="grid grid-cols-3 gap-2"></div>
+                  <p id="incCapturedMetaText" class="text-[10px] text-emerald-700 font-mono"></p>
+                </div>
+
+                <button type="button" id="incOpenLiveCamBtn" onclick="startLiveCamera('inc')"
+                  class="w-full py-2.5 bg-slate-900 hover:bg-slate-800 text-white font-semibold rounded-lg flex items-center justify-center gap-1.5">
+                  <span>📷 Mở Camera chụp ảnh sự cố (0/3 ảnh)</span>
+                </button>
+              </div>
+
               <div class="grid grid-cols-2 gap-2">
                 <div>
                   <label class="font-semibold text-slate-700 block mb-1">Người phụ trách</label>
@@ -420,7 +451,7 @@
                   </select>
                 </div>
               </div>
-              <button type="submit" class="w-full py-3 bg-red-700 hover:bg-red-600 text-white font-semibold rounded-xl shadow">
+              <button type="submit" id="incSubmitBtn" class="w-full py-3 bg-red-700 hover:bg-red-600 text-white font-semibold rounded-xl shadow">
                 Ghi nhận Phiếu Sự cố
               </button>
             </form>
@@ -428,7 +459,10 @@
 
           <div class="lg:col-span-2 bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
             <div class="flex items-center justify-between mb-3">
-              <h3 class="font-bold text-base text-slate-900">Danh sách Sự cố & Khắc phục</h3>
+              <div>
+                <h3 class="font-bold text-base text-slate-900">Danh sách Sự cố & Khắc phục</h3>
+                <p class="text-[11px] text-slate-500">Bấm trực tiếp vào từng dòng sự cố để xem phóng to 3 ảnh hiện trường</p>
+              </div>
               <button onclick="exportTableCsv('Incident_Repair_Log')" class="px-3 py-1.5 bg-emerald-700 text-white text-xs font-semibold rounded-lg">⬇ Xuất CSV</button>
             </div>
             <div class="overflow-x-auto">
@@ -440,6 +474,7 @@
                     <th class="p-2.5">Bộ phận</th>
                     <th class="p-2.5">Mô tả sự cố</th>
                     <th class="p-2.5">Biện pháp xử lý</th>
+                    <th class="p-2.5">Ảnh hiện trường</th>
                     <th class="p-2.5">Trạng thái</th>
                   </tr>
                 </thead>
@@ -702,7 +737,9 @@
     </main>
   </div>
 
-  <!-- MODAL XEM PHÓNG TO 3 ẢNH HIỆN TRƯỜNG CỦA TỪNG DÒNG NHẬT KÝ -->
+  <canvas id="sharedPhotoCanvas" class="hidden"></canvas>
+
+  <!-- MODAL XEM PHÓNG TO 3 ẢNH HIỆN TRƯỜNG (DÙNG CHUNG CHO CHECK CA & SỰ CỐ) -->
   <div id="photoViewerModal" onclick="if(event.target===this) closePhotoViewer()"
     class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl shadow-2xl max-w-4xl w-full max-h-[90vh] flex flex-col overflow-hidden">
@@ -726,9 +763,12 @@
     let selectedProject = "ALL";
     let selectedDept = "ALL";
     let html5QrCode = null;
-    let liveMediaStream = null;
-    let capturedPhotos = [];
+    let activeMediaStream = null;
+    let activeCamTarget = null;
+    let chkCapturedPhotos = [];
+    let incCapturedPhotos = [];
     let renderedChecklistsCache = [];
+    let renderedIncidentsCache = [];
     let chkStartDateObj = null;
     let incStartDateObj = null;
     let workChartInstance = null;
@@ -753,16 +793,15 @@
       return valid.slice(0, 3);
     }
 
-    function openPhotoViewer(index) {
+    function openChecklistViewer(index) {
       const row = renderedChecklistsCache[index];
       if (!row) return;
       const photos = extractRowPhotos(row);
       const timeStr = row.Gio_Bat_Dau && row.Gio_Ket_Thuc ? `${row.Gio_Bat_Dau} → ${row.Gio_Ket_Thuc}` : (row.Ngay_Gio || "");
 
-      document.getElementById("modalTitle").textContent = `${row.Checkpoint_ID || ""} • ${row.Bo_Phan || ""} (${row.Danh_Gia || ""})`;
+      document.getElementById("modalTitle").textContent = `Check ca: ${row.Checkpoint_ID || ""} • ${row.Bo_Phan || ""} (${row.Danh_Gia || ""})`;
       document.getElementById("modalSubTitle").textContent = `Thời gian: ${timeStr} | GPS: ${row.Toa_Do_GPS || "Không có"} | Người kiểm tra: ${row.Nguoi_Kiem_Tra || ""}`;
 
-      const body = document.getElementById("modalBody");
       const metaHtml = `
         <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5 bg-slate-50 p-3 rounded-xl border border-slate-200">
           <div><span class="text-slate-500">Ca trực:</span> <strong>${row.Ca_Truc || "-"}</strong></div>
@@ -771,7 +810,31 @@
           <div class="md:col-span-3"><span class="text-slate-500">Ghi chú hiện trường:</span> <span>${row.Ghi_Chu || "Không có ghi chú"}</span></div>
         </div>
       `;
+      renderModalGallery(metaHtml, photos, row.Checkpoint_ID || "check");
+    }
 
+    function openIncidentViewer(index) {
+      const row = renderedIncidentsCache[index];
+      if (!row) return;
+      const photos = extractRowPhotos(row);
+      const timeStr = row.Gio_Bat_Dau && row.Gio_Ket_Thuc ? `${row.Gio_Bat_Dau} → ${row.Gio_Ket_Thuc}` : String(row.Ngay_Phat_Hien || "").slice(0, 10);
+
+      document.getElementById("modalTitle").textContent = `Sự cố ${row.Incident_ID || ""} • ${row.Bo_Phan || ""} (${row.Trang_Thai || ""})`;
+      document.getElementById("modalSubTitle").textContent = `Thời gian: ${timeStr} | Điểm QR: ${row.Checkpoint_ID || "-"} | GPS: ${row.Toa_Do_GPS || "Không có"}`;
+
+      const metaHtml = `
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5 bg-red-50/60 p-3 rounded-xl border border-red-200">
+          <div><span class="text-slate-500">Người phụ trách:</span> <strong>${row.Nguoi_Phu_Trach || "-"}</strong></div>
+          <div><span class="text-slate-500">Trạng thái xử lý:</span> <strong class="${row.Trang_Thai === 'Hoàn tất' ? 'text-emerald-700' : 'text-amber-700'}">${row.Trang_Thai || "-"}</strong></div>
+          <div class="md:col-span-2"><span class="text-slate-500">Mô tả sự cố:</span> <strong class="text-slate-900">${row.Mo_Ta_Su_Co || "-"}</strong></div>
+          <div class="md:col-span-2"><span class="text-slate-500">Biện pháp xử lý:</span> <span>${row.Bien_Phap_Xu_Ly || "Chưa cập nhật"}</span></div>
+        </div>
+      `;
+      renderModalGallery(metaHtml, photos, row.Incident_ID || "suco");
+    }
+
+    function renderModalGallery(metaHtml, photos, filePrefix) {
+      const body = document.getElementById("modalBody");
       if (!photos.length) {
         body.innerHTML = metaHtml + `<div class="p-8 text-center text-slate-400 bg-slate-50 rounded-xl border border-dashed border-slate-300">Phiếu này chưa có dữ liệu ảnh hiện trường.</div>`;
       } else {
@@ -783,13 +846,12 @@
             </a>
             <div class="px-3 py-2 bg-slate-800 text-white flex items-center justify-between text-[11px]">
               <span class="font-semibold">Ảnh hiện trường ${i + 1}/${photos.length}</span>
-              <a href="${src}" download="${row.Checkpoint_ID || 'anh'}_${i + 1}.jpg" class="px-2 py-0.5 bg-blue-600 hover:bg-blue-500 rounded text-white">⬇ Tải ảnh</a>
+              <a href="${src}" download="${filePrefix}_anh_${i + 1}.jpg" class="px-2 py-0.5 bg-blue-600 hover:bg-blue-500 rounded text-white">⬇ Tải ảnh</a>
             </div>
           </div>
         `).join("");
         body.innerHTML = metaHtml + `<div class="grid ${gridCols} gap-3">${photosHtml}</div>`;
       }
-
       document.getElementById("photoViewerModal").classList.remove("hidden");
     }
 
@@ -797,29 +859,35 @@
       document.getElementById("photoViewerModal").classList.add("hidden");
     }
 
-    function renderCapturedPhotosUI() {
-      const count = capturedPhotos.length;
-      document.getElementById("photoCountLabel").textContent = count;
-      const galleryBox = document.getElementById("capturedGalleryBox");
-      const grid = document.getElementById("capturedPhotosGrid");
-      const openBtn = document.getElementById("openLiveCamBtn");
+    function getPhotoList(target) {
+      return target === "chk" ? chkCapturedPhotos : incCapturedPhotos;
+    }
+
+    function renderCapturedPhotosUI(target) {
+      const list = getPhotoList(target);
+      const count = list.length;
+      document.getElementById(`${target}PhotoCountLabel`).textContent = count;
+      const galleryBox = document.getElementById(`${target}CapturedGalleryBox`);
+      const grid = document.getElementById(`${target}CapturedPhotosGrid`);
+      const openBtn = document.getElementById(`${target}OpenLiveCamBtn`);
+      const defaultBtnLabel = target === "chk" ? "📷 Mở Camera chụp trực tiếp" : "📷 Mở Camera chụp ảnh sự cố";
 
       if (count === 0) {
         galleryBox.classList.add("hidden");
         grid.innerHTML = "";
         openBtn.classList.remove("hidden");
-        openBtn.innerHTML = `<span>📷 Mở Camera chụp trực tiếp (0/${MAX_PHOTOS} ảnh)</span>`;
+        openBtn.innerHTML = `<span>${defaultBtnLabel} (0/${MAX_PHOTOS} ảnh)</span>`;
       } else {
         galleryBox.classList.remove("hidden");
-        grid.innerHTML = capturedPhotos.map((p, idx) => `
+        grid.innerHTML = list.map((p, idx) => `
           <div class="relative rounded-lg overflow-hidden border border-slate-300 bg-black">
             <img src="${p.dataUrl}" class="w-full h-24 object-cover" />
             <span class="absolute bottom-1 left-1 bg-slate-900/80 text-white text-[9px] px-1.5 py-0.5 rounded font-mono">Ảnh ${idx + 1}</span>
-            <button type="button" onclick="removeCapturedPhoto(${idx})" title="Xóa ảnh này"
+            <button type="button" onclick="removeCapturedPhoto('${target}', ${idx})" title="Xóa ảnh này"
               class="absolute top-1 right-1 w-5 h-5 rounded-full bg-red-600 text-white text-[10px] font-bold flex items-center justify-center shadow">✕</button>
           </div>
         `).join("");
-        document.getElementById("capturedMetaText").textContent = `Đã chụp ${count}/${MAX_PHOTOS} ảnh trực tiếp (lần cuối: ${capturedPhotos[count - 1].time})`;
+        document.getElementById(`${target}CapturedMetaText`).textContent = `Đã chụp ${count}/${MAX_PHOTOS} ảnh trực tiếp (lần cuối: ${list[count - 1].time})`;
 
         if (count >= MAX_PHOTOS) {
           openBtn.classList.add("hidden");
@@ -830,17 +898,17 @@
       }
     }
 
-    function removeCapturedPhoto(index) {
-      capturedPhotos.splice(index, 1);
-      renderCapturedPhotosUI();
+    function removeCapturedPhoto(target, index) {
+      getPhotoList(target).splice(index, 1);
+      renderCapturedPhotosUI(target);
     }
 
     function resetChecklistSession() {
       chkStartDateObj = new Date();
       document.getElementById("chkStartTime").value = formatLocalDateTime(chkStartDateObj);
       document.getElementById("chkEndTime").value = "";
-      capturedPhotos = [];
-      renderCapturedPhotosUI();
+      chkCapturedPhotos = [];
+      renderCapturedPhotosUI("chk");
       getGpsLocation("chkGps");
     }
 
@@ -848,6 +916,8 @@
       incStartDateObj = new Date();
       document.getElementById("incStartTime").value = formatLocalDateTime(incStartDateObj);
       document.getElementById("incEndTime").value = "";
+      incCapturedPhotos = [];
+      renderCapturedPhotosUI("inc");
       getGpsLocation("incGps");
     }
 
@@ -968,6 +1038,7 @@
     }
 
     function switchTab(tabId) {
+      if (activeCamTarget) stopLiveCamera(activeCamTarget);
       document.querySelectorAll(".tab-panel").forEach(p => p.classList.add("hidden"));
       document.getElementById(`tab-${tabId}`).classList.remove("hidden");
       document.querySelectorAll(".nav-btn").forEach(b => {
@@ -1048,10 +1119,10 @@
         const timeStr = r.Gio_Bat_Dau && r.Gio_Ket_Thuc ? `${r.Gio_Bat_Dau} → ${r.Gio_Ket_Thuc}` : (r.Ngay_Gio || "");
         const photos = extractRowPhotos(r);
         const photoBadge = photos.length > 0
-          ? `<button type="button" onclick="openPhotoViewer(${idx})" class="px-2.5 py-1 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-800 border border-blue-200 font-semibold text-[11px] whitespace-nowrap">📷 Xem ${photos.length} ảnh</button>`
+          ? `<button type="button" onclick="event.stopPropagation(); openChecklistViewer(${idx})" class="px-2.5 py-1 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-800 border border-blue-200 font-semibold text-[11px] whitespace-nowrap">📷 Xem ${photos.length} ảnh</button>`
           : `<span class="text-slate-400 text-[11px]">Không có</span>`;
         return `
-        <tr onclick="openPhotoViewer(${idx})" class="hover:bg-blue-50/60 cursor-pointer transition">
+        <tr onclick="openChecklistViewer(${idx})" class="hover:bg-blue-50/60 cursor-pointer transition">
           <td class="p-2.5 font-mono text-[11px]">${timeStr}</td>
           <td class="p-2.5 font-medium">${r.Bo_Phan || ""}</td>
           <td class="p-2.5 font-mono text-blue-800 font-semibold">${r.Checkpoint_ID || ""}</td>
@@ -1087,16 +1158,23 @@
         </tr>
       `).join("");
 
-      document.getElementById("incidentTableBody").innerHTML = incidents.slice().reverse().map(r => `
-        <tr>
-          <td class="p-2.5 font-mono">${r.Incident_ID || ""}</td>
+      renderedIncidentsCache = incidents.slice().reverse();
+      document.getElementById("incidentTableBody").innerHTML = renderedIncidentsCache.map((r, idx) => {
+        const photos = extractRowPhotos(r);
+        const photoBadge = photos.length > 0
+          ? `<button type="button" onclick="event.stopPropagation(); openIncidentViewer(${idx})" class="px-2.5 py-1 rounded-lg bg-red-50 hover:bg-red-100 text-red-800 border border-red-200 font-semibold text-[11px] whitespace-nowrap">📷 Xem ${photos.length} ảnh</button>`
+          : `<span class="text-slate-400 text-[11px]">Không có</span>`;
+        return `
+        <tr onclick="openIncidentViewer(${idx})" class="hover:bg-red-50/50 cursor-pointer transition">
+          <td class="p-2.5 font-mono font-semibold text-red-800">${r.Incident_ID || ""}</td>
           <td class="p-2.5">${String(r.Ngay_Phat_Hien || "").slice(0,10)}</td>
           <td class="p-2.5">${r.Bo_Phan || ""}</td>
           <td class="p-2.5 font-medium">${r.Mo_Ta_Su_Co || ""}</td>
           <td class="p-2.5">${r.Bien_Phap_Xu_Ly || ""}</td>
+          <td class="p-2.5">${photoBadge}</td>
           <td class="p-2.5"><span class="px-2 py-0.5 rounded-full text-[11px] font-semibold ${r.Trang_Thai === 'Hoàn tất' ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-800'}">${r.Trang_Thai || ""}</span></td>
         </tr>
-      `).join("");
+      `}).join("");
 
       document.getElementById("maintBudgetBody").innerHTML = maintBudgets.map(r => {
         const spent = maintExps.filter(e => e.Budget_ID === r.Budget_ID && e.Trang_Thai_Duyet === "Đã duyệt").reduce((s, e) => s + Number(e.So_Tien_Thuc_Te || 0), 0);
@@ -1355,46 +1433,57 @@
       );
     }
 
-    async function startLiveCamera() {
-      if (capturedPhotos.length >= MAX_PHOTOS) {
+    // CAMERA TRỰC TIẾP DÙNG CHUNG CHO CHECK CA ('chk') VÀ SỰ CỐ ('inc')
+    async function startLiveCamera(target) {
+      if (activeCamTarget && activeCamTarget !== target) {
+        stopLiveCamera(activeCamTarget);
+      }
+      const list = getPhotoList(target);
+      if (list.length >= MAX_PHOTOS) {
         alert(`Đã đủ tối đa ${MAX_PHOTOS} ảnh hiện trường cho phiếu này.`);
         return;
       }
-      const gpsVal = document.getElementById("chkGps").value;
-      if (!isValidGps(gpsVal)) {
-        getGpsLocation("chkGps");
+      const gpsInputId = target === "chk" ? "chkGps" : "incGps";
+      if (!isValidGps(document.getElementById(gpsInputId).value)) {
+        getGpsLocation(gpsInputId);
       }
-      const box = document.getElementById("liveCamBox");
-      const video = document.getElementById("liveVideo");
+      const box = document.getElementById(`${target}LiveCamBox`);
+      const video = document.getElementById(`${target}LiveVideo`);
       try {
-        liveMediaStream = await navigator.mediaDevices.getUserMedia({
+        activeMediaStream = await navigator.mediaDevices.getUserMedia({
           video: { facingMode: { ideal: "environment" }, width: { ideal: 1280 }, height: { ideal: 720 } },
           audio: false
         });
-        video.srcObject = liveMediaStream;
+        activeCamTarget = target;
+        video.srcObject = activeMediaStream;
         box.classList.remove("hidden");
-        document.getElementById("openLiveCamBtn").classList.add("hidden");
+        document.getElementById(`${target}OpenLiveCamBtn`).classList.add("hidden");
       } catch (err) {
         alert("Không thể mở Camera trực tiếp (" + err.message + "). Vui lòng cấp quyền Camera cho trình duyệt.");
       }
     }
 
-    function stopLiveCamera() {
-      if (liveMediaStream) {
-        liveMediaStream.getTracks().forEach(t => t.stop());
-        liveMediaStream = null;
+    function stopLiveCamera(target) {
+      const t = target || activeCamTarget;
+      if (activeMediaStream) {
+        activeMediaStream.getTracks().forEach(track => track.stop());
+        activeMediaStream = null;
       }
-      document.getElementById("liveCamBox").classList.add("hidden");
-      renderCapturedPhotosUI();
+      activeCamTarget = null;
+      if (t) {
+        document.getElementById(`${t}LiveCamBox`).classList.add("hidden");
+        renderCapturedPhotosUI(t);
+      }
     }
 
-    function captureLivePhoto() {
-      if (capturedPhotos.length >= MAX_PHOTOS) {
-        stopLiveCamera();
+    function captureLivePhoto(target) {
+      const list = getPhotoList(target);
+      if (list.length >= MAX_PHOTOS) {
+        stopLiveCamera(target);
         return;
       }
-      const video = document.getElementById("liveVideo");
-      const canvas = document.getElementById("liveCanvas");
+      const video = document.getElementById(`${target}LiveVideo`);
+      const canvas = document.getElementById("sharedPhotoCanvas");
       if (!video.videoWidth) return;
 
       const maxW = 640;
@@ -1405,26 +1494,28 @@
       const ctx = canvas.getContext("2d");
       ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
 
-      const photoIndex = capturedPhotos.length + 1;
+      const photoIndex = list.length + 1;
       const nowStr = formatLocalDateTime(new Date());
-      const gpsStr = document.getElementById("chkGps").value || "GPS pending";
-      const cpId = document.getElementById("chkCheckpoint").value;
+      const gpsStr = document.getElementById(target === "chk" ? "chkGps" : "incGps").value || "GPS pending";
+      const tagLabel = target === "chk"
+        ? document.getElementById("chkCheckpoint").value
+        : `SỰ CỐ | ${document.getElementById("incCheckpoint").value || document.getElementById("incDept").value}`;
 
-      ctx.fillStyle = "rgba(15, 23, 42, 0.75)";
+      ctx.fillStyle = "rgba(15, 23, 42, 0.78)";
       ctx.fillRect(0, canvas.height - 40, canvas.width, 40);
       ctx.fillStyle = "#ffffff";
       ctx.font = "bold 11px monospace";
-      ctx.fillText(`[Ảnh ${photoIndex}/${MAX_PHOTOS}] ${cpId} | ${nowStr}`, 8, canvas.height - 23);
+      ctx.fillText(`[Ảnh ${photoIndex}/${MAX_PHOTOS}] ${tagLabel} | ${nowStr}`, 8, canvas.height - 23);
       ctx.fillStyle = "#fde047";
       ctx.fillText(`GPS: ${gpsStr} | ${currentUser.Email}`, 8, canvas.height - 7);
 
       const dataUrl = canvas.toDataURL("image/jpeg", 0.65);
-      capturedPhotos.push({ dataUrl, time: nowStr, gps: gpsStr });
+      list.push({ dataUrl, time: nowStr, gps: gpsStr });
 
-      if (capturedPhotos.length >= MAX_PHOTOS) {
-        stopLiveCamera();
+      if (list.length >= MAX_PHOTOS) {
+        stopLiveCamera(target);
       } else {
-        renderCapturedPhotosUI();
+        renderCapturedPhotosUI(target);
       }
     }
 
@@ -1480,6 +1571,7 @@
       return (db.Projects && db.Projects[0]) ? db.Projects[0].Project_ID : "PRJ-ASCENTIA";
     }
 
+    // SUBMIT CHECK CA
     document.getElementById("checklistForm").addEventListener("submit", async (e) => {
       e.preventDefault();
       const gpsVal = document.getElementById("chkGps").value;
@@ -1488,12 +1580,12 @@
         getGpsLocation("chkGps");
         return;
       }
-      if (capturedPhotos.length === 0) {
+      if (chkCapturedPhotos.length === 0) {
         alert("⚠️ Bắt buộc phải mở Camera chụp ít nhất 1 ảnh thực tế tại hiện trường (tối đa 3 ảnh) trước khi gửi phiếu!");
         return;
       }
 
-      stopLiveCamera();
+      stopLiveCamera("chk");
 
       const endObj = new Date();
       const startStr = document.getElementById("chkStartTime").value || formatLocalDateTime(endObj);
@@ -1503,7 +1595,7 @@
 
       const btn = document.getElementById("chkSubmitBtn");
       btn.disabled = true;
-      btn.textContent = `⏳ Đang lưu phiếu & ${capturedPhotos.length} ảnh hiện trường...`;
+      btn.textContent = `⏳ Đang lưu phiếu & ${chkCapturedPhotos.length} ảnh hiện trường...`;
 
       try {
         const cpId = document.getElementById("chkCheckpoint").value;
@@ -1523,11 +1615,11 @@
           Nguoi_Kiem_Tra: currentUser.Email,
           Ket_Qua_Do: document.getElementById("chkValue").value,
           Danh_Gia: document.getElementById("chkStatus").value,
-          Ghi_Chu: `[Bắt đầu: ${startStr.slice(11)} - Kết thúc: ${endStr.slice(11)} (${durationSec}s) | ${capturedPhotos.length} ảnh] ${noteText}`.trim(),
-          Anh_Chup_Live: capturedPhotos[0] ? capturedPhotos[0].dataUrl : "",
-          Anh_Chup_1: capturedPhotos[0] ? capturedPhotos[0].dataUrl : "",
-          Anh_Chup_2: capturedPhotos[1] ? capturedPhotos[1].dataUrl : "",
-          Anh_Chup_3: capturedPhotos[2] ? capturedPhotos[2].dataUrl : "",
+          Ghi_Chu: `[Bắt đầu: ${startStr.slice(11)} - Kết thúc: ${endStr.slice(11)} (${durationSec}s) | ${chkCapturedPhotos.length} ảnh] ${noteText}`.trim(),
+          Anh_Chup_Live: chkCapturedPhotos[0] ? chkCapturedPhotos[0].dataUrl : "",
+          Anh_Chup_1: chkCapturedPhotos[0] ? chkCapturedPhotos[0].dataUrl : "",
+          Anh_Chup_2: chkCapturedPhotos[1] ? chkCapturedPhotos[1].dataUrl : "",
+          Anh_Chup_3: chkCapturedPhotos[2] ? chkCapturedPhotos[2].dataUrl : "",
           Toa_Do_GPS: gpsVal
         };
 
@@ -1544,6 +1636,7 @@
       }
     });
 
+    // SUBMIT BÁO CÁO SỰ CỐ (BẮT BUỘC GIỜ BẮT ĐẦU/KẾT THÚC + GPS + 1-3 ẢNH CAMERA TRỰC TIẾP)
     document.getElementById("incidentForm").addEventListener("submit", async (e) => {
       e.preventDefault();
       const gpsVal = document.getElementById("incGps").value;
@@ -1552,6 +1645,12 @@
         getGpsLocation("incGps");
         return;
       }
+      if (incCapturedPhotos.length === 0) {
+        alert("⚠️ Bắt buộc phải mở Camera chụp ít nhất 1 ảnh hiện trường sự cố (tối đa 3 ảnh) trước khi gửi phiếu!");
+        return;
+      }
+
+      stopLiveCamera("inc");
 
       const endObj = new Date();
       const startStr = document.getElementById("incStartTime").value || formatLocalDateTime(endObj);
@@ -1560,32 +1659,46 @@
       const today = endStr.slice(0, 10);
       const status = document.getElementById("incStatus").value;
 
-      const row = {
-        Incident_ID: "INC-" + Date.now().toString().slice(-6),
-        Project_ID: getActiveProjectId(),
-        Bo_Phan: document.getElementById("incDept").value,
-        Checkpoint_ID: document.getElementById("incCheckpoint").value,
-        Ngay_Phat_Hien: today,
-        Gio_Bat_Dau: startStr,
-        Gio_Ket_Thuc: endStr,
-        Nguon_Phat_Hien: `Web App vanhue.id.vn (GPS: ${gpsVal})`,
-        Mo_Ta_Su_Co: `[${startStr.slice(11)} → ${endStr.slice(11)}] ` + document.getElementById("incDesc").value,
-        Nguyen_Nhan: "",
-        Bien_Phap_Xu_Ly: document.getElementById("incAction").value,
-        Nguoi_Phu_Trach: document.getElementById("incOwner").value,
-        Ngay_Hoan_Thanh: status === "Hoàn tất" ? endStr : "",
-        Trang_Thai: status,
-        Toa_Do_GPS: gpsVal
-      };
-      const result = await postToSheet("Incident_Repair_Log", row);
-      alert(result.message);
-      if (result.status === "ok") {
-        e.target.reset();
-        resetIncidentSession();
-        await refreshData();
+      const btn = document.getElementById("incSubmitBtn");
+      btn.disabled = true;
+      btn.textContent = `⏳ Đang lưu sự cố & ${incCapturedPhotos.length} ảnh...`;
+
+      try {
+        const row = {
+          Incident_ID: "INC-" + Date.now().toString().slice(-6),
+          Project_ID: getActiveProjectId(),
+          Bo_Phan: document.getElementById("incDept").value,
+          Checkpoint_ID: document.getElementById("incCheckpoint").value,
+          Ngay_Phat_Hien: today,
+          Gio_Bat_Dau: startStr,
+          Gio_Ket_Thuc: endStr,
+          Nguon_Phat_Hien: `Web App vanhue.id.vn (GPS: ${gpsVal})`,
+          Mo_Ta_Su_Co: `[${startStr.slice(11)} → ${endStr.slice(11)} | ${incCapturedPhotos.length} ảnh] ` + document.getElementById("incDesc").value,
+          Nguyen_Nhan: "",
+          Bien_Phap_Xu_Ly: document.getElementById("incAction").value,
+          Nguoi_Phu_Trach: document.getElementById("incOwner").value,
+          Ngay_Hoan_Thanh: status === "Hoàn tất" ? endStr : "",
+          Trang_Thai: status,
+          Toa_Do_GPS: gpsVal,
+          Anh_Chup_Live: incCapturedPhotos[0] ? incCapturedPhotos[0].dataUrl : "",
+          Anh_Chup_1: incCapturedPhotos[0] ? incCapturedPhotos[0].dataUrl : "",
+          Anh_Chup_2: incCapturedPhotos[1] ? incCapturedPhotos[1].dataUrl : "",
+          Anh_Chup_3: incCapturedPhotos[2] ? incCapturedPhotos[2].dataUrl : ""
+        };
+        const result = await postToSheet("Incident_Repair_Log", row);
+        alert(result.message);
+        if (result.status === "ok") {
+          e.target.reset();
+          resetIncidentSession();
+          await refreshData();
+        }
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Ghi nhận Phiếu Sự cố";
       }
     });
 
+    // Submit Chi phí Bảo trì
     document.getElementById("maintExpForm").addEventListener("submit", async (e) => {
       e.preventDefault();
       const bId = document.getElementById("mExpBudgetId").value;
@@ -1607,6 +1720,7 @@
       if (result.status === "ok") { e.target.reset(); await refreshData(); }
     });
 
+    // Submit Chi phí Vận hành
     document.getElementById("opsExpForm").addEventListener("submit", async (e) => {
       e.preventDefault();
       const bId = document.getElementById("oExpBudgetId").value;
@@ -1628,6 +1742,7 @@
       if (result.status === "ok") { e.target.reset(); await refreshData(); }
     });
 
+    // Admin Forms
     document.getElementById("projectForm")?.addEventListener("submit", async (e) => {
       e.preventDefault();
       const today = new Date().toISOString().slice(0, 10);
