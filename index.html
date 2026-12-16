@@ -241,7 +241,6 @@
                 </div>
               </div>
 
-              <!-- CHỤP 1-3 ẢNH TRỰC TIẾP CHECK CA -->
               <div class="bg-blue-50/70 p-3 rounded-xl border border-blue-200 space-y-2">
                 <div class="flex items-center justify-between">
                   <label class="font-semibold text-slate-800">📸 Ảnh thực tế hiện trường (<span id="chkPhotoCountLabel">0</span>/3) <span class="text-red-600">*</span></label>
@@ -310,11 +309,15 @@
         </div>
       </section>
 
-      <!-- TAB 3: KẾ HOẠCH & ĐỊNH KỲ -->
+      <!-- TAB 3: KẾ HOẠCH & ĐỊNH KỲ (ĐỔI TRẠNG THÁI TRỰC TIẾP + FORM NGHIỆM THU NHÀ THẦU) -->
       <section id="tab-plan" class="tab-panel hidden space-y-6">
+        <!-- BẢNG KẾ HOẠCH NĂM VỚI MENU ĐỔI TRẠNG THÁI TRỰC TIẾP -->
         <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
-          <div class="flex items-center justify-between mb-4">
-            <h3 class="font-bold text-base text-slate-900">Kế hoạch Vận hành & Bảo trì Định kỳ</h3>
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <div>
+              <h3 class="font-bold text-base text-slate-900">Kế hoạch Vận hành & Bảo trì Định kỳ</h3>
+              <p class="text-[11px] text-slate-500">Bấm chọn trực tiếp ở cột <strong>Trạng thái</strong> khi nhà thầu vào làm (Đang thực hiện) hoặc nghiệm thu xong (Hoàn thành)</p>
+            </div>
             <button onclick="exportTableCsv('Operation_Plan')" class="px-3 py-1.5 bg-emerald-700 text-white text-xs font-semibold rounded-lg">⬇ Xuất CSV</button>
           </div>
           <div class="overflow-x-auto">
@@ -328,7 +331,7 @@
                   <th class="p-2.5">Tần suất</th>
                   <th class="p-2.5">Đơn vị thực hiện</th>
                   <th class="p-2.5">Ngày dự kiến</th>
-                  <th class="p-2.5">Trạng thái</th>
+                  <th class="p-2.5">Trạng thái (Cập nhật trực tiếp)</th>
                 </tr>
               </thead>
               <tbody id="planTableBody" class="divide-y divide-slate-100"></tbody>
@@ -336,25 +339,120 @@
           </div>
         </div>
 
-        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
-          <div class="flex items-center justify-between mb-4">
-            <h3 class="font-bold text-base text-slate-900">Nhật ký Nghiệm thu Công việc Định kỳ</h3>
-            <button onclick="exportTableCsv('Routine_Log')" class="px-3 py-1.5 bg-emerald-700 text-white text-xs font-semibold rounded-lg">⬇ Xuất CSV</button>
+        <!-- FORM NGHIỆM THU NHÀ THẦU + BẢNG NHẬT KÝ NGHIỆM THU -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+            <h3 class="font-bold text-base text-slate-900 mb-3">Ghi nhận Nghiệm thu Nhà thầu</h3>
+            <form id="routineForm" class="space-y-3 text-xs">
+              <div class="grid grid-cols-2 gap-2 bg-slate-50 p-2.5 rounded-xl border border-slate-200">
+                <div>
+                  <label class="font-semibold text-slate-600 block mb-1">⏱️ Giờ bắt đầu</label>
+                  <input type="text" id="rtnStartTime" readonly class="w-full p-2 rounded-lg border border-slate-200 bg-white font-mono text-blue-900 font-semibold text-[11px]" />
+                </div>
+                <div>
+                  <label class="font-semibold text-slate-600 block mb-1">🏁 Giờ kết thúc</label>
+                  <input type="text" id="rtnEndTime" readonly placeholder="Tự động chốt..." class="w-full p-2 rounded-lg border border-slate-200 bg-white font-mono text-emerald-700 font-semibold text-[11px]" />
+                </div>
+              </div>
+
+              <div>
+                <label class="font-semibold text-slate-700 block mb-1">Hạng mục Kế hoạch Bảo trì <span class="text-red-600">*</span></label>
+                <select id="rtnPlanId" required onchange="onRoutinePlanSelect()" class="w-full p-2.5 rounded-lg border border-slate-300 bg-white"></select>
+              </div>
+
+              <div class="grid grid-cols-2 gap-2">
+                <div>
+                  <label class="font-semibold text-slate-700 block mb-1">Nhà thầu / KTV thực hiện <span class="text-red-600">*</span></label>
+                  <input type="text" id="rtnVendor" required placeholder="VD: SSR - Nguyễn Văn A" class="w-full p-2.5 rounded-lg border border-slate-300" />
+                </div>
+                <div>
+                  <label class="font-semibold text-slate-700 block mb-1">Kết quả nghiệm thu</label>
+                  <select id="rtnResult" class="w-full p-2.5 rounded-lg border border-slate-300 bg-white font-semibold">
+                    <option value="Đạt - Nghiệm thu xong">✅ Đạt - Nghiệm thu xong</option>
+                    <option value="Đạt - Cần theo dõi thêm">⚠️ Đạt - Cần theo dõi thêm</option>
+                    <option value="Không đạt - Yêu cầu làm lại">🚨 Không đạt - Làm lại</option>
+                  </select>
+                </div>
+              </div>
+
+              <div>
+                <label class="font-semibold text-slate-700 block mb-1">Nội dung đã bảo trì & thông số đo <span class="text-red-600">*</span></label>
+                <textarea id="rtnContent" required rows="2" placeholder="VD: Vệ sinh tủ báo cháy R6000, test chuông đèn 15 tầng, đo áp ắc quy 27.2VDC đạt chuẩn..." class="w-full p-2.5 rounded-lg border border-slate-300"></textarea>
+              </div>
+
+              <div>
+                <label class="font-semibold text-slate-700 block mb-1">Tọa độ GPS hiện trường (Bắt buộc) <span class="text-red-600">*</span></label>
+                <div class="flex gap-1">
+                  <input type="text" id="rtnGps" readonly placeholder="Chưa có GPS" class="w-full p-2.5 rounded-lg border border-slate-200 bg-slate-50 text-[11px] font-mono" />
+                  <button type="button" onclick="getGpsLocation('rtnGps')" class="px-3 bg-slate-800 hover:bg-slate-700 text-white rounded-lg shrink-0">📍 Lấy GPS</button>
+                </div>
+              </div>
+
+              <!-- CHỤP 1-3 ẢNH NGHIỆM THU / BIÊN BẢN NHÀ THẦU -->
+              <div class="bg-emerald-50/70 p-3 rounded-xl border border-emerald-200 space-y-2">
+                <div class="flex items-center justify-between">
+                  <label class="font-semibold text-slate-800">📸 Ảnh nghiệm thu & Biên bản (<span id="rtnPhotoCountLabel">0</span>/3) <span class="text-red-600">*</span></label>
+                  <span class="text-[10px] px-1.5 py-0.5 rounded bg-red-100 text-red-700 font-semibold">Chặn chọn file</span>
+                </div>
+
+                <div id="rtnLiveCamBox" class="hidden space-y-2">
+                  <video id="rtnLiveVideo" autoplay playsinline class="w-full rounded-lg bg-black max-h-56 object-cover"></video>
+                  <div class="flex gap-2">
+                    <button type="button" onclick="captureLivePhoto('rtn')" class="flex-1 py-2 bg-emerald-600 hover:bg-emerald-500 text-white font-semibold rounded-lg">
+                      📸 Chụp ảnh nghiệm thu
+                    </button>
+                    <button type="button" onclick="stopLiveCamera('rtn')" class="px-3 py-2 bg-slate-700 text-white rounded-lg">
+                      Đóng
+                    </button>
+                  </div>
+                </div>
+
+                <div id="rtnCapturedGalleryBox" class="hidden space-y-1.5">
+                  <div id="rtnCapturedPhotosGrid" class="grid grid-cols-3 gap-2"></div>
+                  <p id="rtnCapturedMetaText" class="text-[10px] text-emerald-700 font-mono"></p>
+                </div>
+
+                <button type="button" id="rtnOpenLiveCamBtn" onclick="startLiveCamera('rtn')"
+                  class="w-full py-2.5 bg-slate-900 hover:bg-slate-800 text-white font-semibold rounded-lg flex items-center justify-center gap-1.5">
+                  <span>📷 Mở Camera chụp nghiệm thu (0/3 ảnh)</span>
+                </button>
+              </div>
+
+              <label class="flex items-center gap-2 text-slate-700 font-medium cursor-pointer">
+                <input type="checkbox" id="rtnAutoCompletePlan" checked class="rounded border-slate-300 text-blue-900" />
+                <span>Tự động chốt Kế hoạch sang <strong>Hoàn thành</strong> khi lưu</span>
+              </label>
+
+              <button type="submit" id="rtnSubmitBtn" class="w-full py-3 bg-emerald-700 hover:bg-emerald-600 text-white font-semibold rounded-xl shadow">
+                Lưu Biên bản Nghiệm thu
+              </button>
+            </form>
           </div>
-          <div class="overflow-x-auto">
-            <table class="w-full text-left border-collapse text-xs">
-              <thead>
-                <tr class="bg-slate-100 text-slate-700 border-b border-slate-200">
-                  <th class="p-2.5">Mã Nhật ký</th>
-                  <th class="p-2.5">Bộ phận</th>
-                  <th class="p-2.5">Ngày thực hiện</th>
-                  <th class="p-2.5">Đơn vị / KTV</th>
-                  <th class="p-2.5">Nội dung đã làm</th>
-                  <th class="p-2.5">Kết quả nghiệm thu</th>
-                </tr>
-              </thead>
-              <tbody id="routineTableBody" class="divide-y divide-slate-100"></tbody>
-            </table>
+
+          <div class="lg:col-span-2 bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+            <div class="flex items-center justify-between mb-3">
+              <div>
+                <h3 class="font-bold text-base text-slate-900">Nhật ký Nghiệm thu Công việc Định kỳ</h3>
+                <p class="text-[11px] text-slate-500">Bấm trực tiếp vào từng dòng để xem phóng to 3 ảnh nghiệm thu & biên bản nhà thầu</p>
+              </div>
+              <button onclick="exportTableCsv('Routine_Log')" class="px-3 py-1.5 bg-emerald-700 text-white text-xs font-semibold rounded-lg">⬇ Xuất CSV</button>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse text-xs">
+                <thead>
+                  <tr class="bg-slate-100 text-slate-700 border-b border-slate-200">
+                    <th class="p-2.5">Mã NK</th>
+                    <th class="p-2.5">Mã KH</th>
+                    <th class="p-2.5">Ngày thực hiện</th>
+                    <th class="p-2.5">Nhà thầu / KTV</th>
+                    <th class="p-2.5">Nội dung đã làm</th>
+                    <th class="p-2.5">Ảnh nghiệm thu</th>
+                    <th class="p-2.5">Kết quả</th>
+                  </tr>
+                </thead>
+                <tbody id="routineTableBody" class="divide-y divide-slate-100"></tbody>
+              </table>
+            </div>
           </div>
         </div>
       </section>
@@ -408,7 +506,6 @@
                 </div>
               </div>
 
-              <!-- CHỤP 1-3 ẢNH TRỰC TIẾP SỰ CỐ (CHẶN CHỌN FILE) -->
               <div class="bg-red-50/70 p-3 rounded-xl border border-red-200 space-y-2">
                 <div class="flex items-center justify-between">
                   <label class="font-semibold text-slate-800">📸 Ảnh hiện trường sự cố (<span id="incPhotoCountLabel">0</span>/3) <span class="text-red-600">*</span></label>
@@ -739,7 +836,7 @@
 
   <canvas id="sharedPhotoCanvas" class="hidden"></canvas>
 
-  <!-- MODAL XEM PHÓNG TO 3 ẢNH HIỆN TRƯỜNG (DÙNG CHUNG CHO CHECK CA & SỰ CỐ) -->
+  <!-- MODAL XEM PHÓNG TO 3 ẢNH HIỆN TRƯỜNG -->
   <div id="photoViewerModal" onclick="if(event.target===this) closePhotoViewer()"
     class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl shadow-2xl max-w-4xl w-full max-h-[90vh] flex flex-col overflow-hidden">
@@ -767,10 +864,13 @@
     let activeCamTarget = null;
     let chkCapturedPhotos = [];
     let incCapturedPhotos = [];
+    let rtnCapturedPhotos = [];
     let renderedChecklistsCache = [];
     let renderedIncidentsCache = [];
+    let renderedRoutinesCache = [];
     let chkStartDateObj = null;
     let incStartDateObj = null;
+    let rtnStartDateObj = null;
     let workChartInstance = null;
     let budgetChartInstance = null;
     let checklist12mChartInstance = null;
@@ -811,6 +911,25 @@
         </div>
       `;
       renderModalGallery(metaHtml, photos, row.Checkpoint_ID || "check");
+    }
+
+    function openRoutineViewer(index) {
+      const row = renderedRoutinesCache[index];
+      if (!row) return;
+      const photos = extractRowPhotos(row);
+      const timeStr = row.Gio_Bat_Dau && row.Gio_Ket_Thuc ? `${row.Gio_Bat_Dau} → ${row.Gio_Ket_Thuc}` : String(row.Ngay_Thuc_Hien || "").slice(0, 10);
+
+      document.getElementById("modalTitle").textContent = `Nghiệm thu Định kỳ ${row.Routine_ID || ""} • ${row.Plan_ID || ""}`;
+      document.getElementById("modalSubTitle").textContent = `Thời gian: ${timeStr} | Nhà thầu: ${row.Don_Vi_Hoac_KTV || "-"} | GPS: ${row.Toa_Do_GPS || "Không có"}`;
+
+      const metaHtml = `
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5 bg-emerald-50/70 p-3 rounded-xl border border-emerald-200">
+          <div><span class="text-slate-500">Mã Kế hoạch:</span> <strong class="font-mono text-blue-900">${row.Plan_ID || "-"}</strong></div>
+          <div><span class="text-slate-500">Kết quả nghiệm thu:</span> <strong class="text-emerald-700">${row.Ket_Qua_Nghiem_Thu || "-"}</strong></div>
+          <div class="md:col-span-2"><span class="text-slate-500">Nội dung đã bảo trì:</span> <span>${row.Noi_Dung_Da_Lam || "-"}</span></div>
+        </div>
+      `;
+      renderModalGallery(metaHtml, photos, row.Routine_ID || "nghiemthu");
     }
 
     function openIncidentViewer(index) {
@@ -860,7 +979,9 @@
     }
 
     function getPhotoList(target) {
-      return target === "chk" ? chkCapturedPhotos : incCapturedPhotos;
+      if (target === "chk") return chkCapturedPhotos;
+      if (target === "inc") return incCapturedPhotos;
+      return rtnCapturedPhotos;
     }
 
     function renderCapturedPhotosUI(target) {
@@ -870,7 +991,9 @@
       const galleryBox = document.getElementById(`${target}CapturedGalleryBox`);
       const grid = document.getElementById(`${target}CapturedPhotosGrid`);
       const openBtn = document.getElementById(`${target}OpenLiveCamBtn`);
-      const defaultBtnLabel = target === "chk" ? "📷 Mở Camera chụp trực tiếp" : "📷 Mở Camera chụp ảnh sự cố";
+      const defaultBtnLabel = target === "chk"
+        ? "📷 Mở Camera chụp trực tiếp"
+        : (target === "inc" ? "📷 Mở Camera chụp ảnh sự cố" : "📷 Mở Camera chụp nghiệm thu");
 
       if (count === 0) {
         galleryBox.classList.add("hidden");
@@ -893,7 +1016,7 @@
           openBtn.classList.add("hidden");
         } else {
           openBtn.classList.remove("hidden");
-          openBtn.innerHTML = `<span>➕ Chụp thêm ảnh hiện trường (${count}/${MAX_PHOTOS} ảnh)</span>`;
+          openBtn.innerHTML = `<span>➕ Chụp thêm ảnh (${count}/${MAX_PHOTOS} ảnh)</span>`;
         }
       }
     }
@@ -919,6 +1042,24 @@
       incCapturedPhotos = [];
       renderCapturedPhotosUI("inc");
       getGpsLocation("incGps");
+    }
+
+    function resetRoutineSession() {
+      rtnStartDateObj = new Date();
+      document.getElementById("rtnStartTime").value = formatLocalDateTime(rtnStartDateObj);
+      document.getElementById("rtnEndTime").value = "";
+      rtnCapturedPhotos = [];
+      renderCapturedPhotosUI("rtn");
+      onRoutinePlanSelect();
+      getGpsLocation("rtnGps");
+    }
+
+    function onRoutinePlanSelect() {
+      const planId = document.getElementById("rtnPlanId").value;
+      const plan = (db.Operation_Plan || []).find(p => p.Plan_ID === planId);
+      if (plan && plan.Don_Vi_Thuc_Hien) {
+        document.getElementById("rtnVendor").value = plan.Don_Vi_Thuc_Hien;
+      }
     }
 
     window.addEventListener("DOMContentLoaded", () => {
@@ -965,6 +1106,7 @@
         renderAllViews();
         resetChecklistSession();
         resetIncidentSession();
+        resetRoutineSession();
 
         const pendingQr = sessionStorage.getItem("pending_qr");
         if (pendingQr) {
@@ -1050,12 +1192,9 @@
           b.classList.add("text-slate-600");
         }
       });
-      if (tabId === "checklist" && !document.getElementById("chkStartTime").value) {
-        resetChecklistSession();
-      }
-      if (tabId === "incident" && !document.getElementById("incStartTime").value) {
-        resetIncidentSession();
-      }
+      if (tabId === "checklist" && !document.getElementById("chkStartTime").value) resetChecklistSession();
+      if (tabId === "incident" && !document.getElementById("incStartTime").value) resetIncidentSession();
+      if (tabId === "plan" && !document.getElementById("rtnStartTime").value) resetRoutineSession();
     }
 
     function filterRows(rows) {
@@ -1079,6 +1218,31 @@
       if (vnMatch) return parseInt(vnMatch[2], 10);
       const d = new Date(str);
       return isNaN(d.getTime()) ? null : d.getMonth() + 1;
+    }
+
+    async function updatePlanStatus(planId, newStatus) {
+      document.getElementById("loadingBanner").classList.remove("hidden");
+      try {
+        const res = await fetch(API_URL, {
+          method: "POST",
+          body: JSON.stringify({
+            action: "updateRow",
+            email: currentUser.Email,
+            sheetName: "Operation_Plan",
+            keyField: "Plan_ID",
+            keyValue: planId,
+            updates: { Trang_Thai_Ke_Hoach: newStatus }
+          })
+        });
+        const result = await res.json();
+        if (result.status === "ok") {
+          await refreshData();
+        } else {
+          alert(result.message || "Không cập nhật được trạng thái. Hãy kiểm tra lại bản triển khai Apps Script.");
+        }
+      } finally {
+        document.getElementById("loadingBanner").classList.add("hidden");
+      }
     }
 
     function renderAllViews() {
@@ -1134,29 +1298,54 @@
         </tr>
       `}).join("");
 
-      document.getElementById("planTableBody").innerHTML = plans.map(r => `
+      // RENDER BẢNG KẾ HOẠCH VỚI MENU ĐỔI TRẠNG THÁI TRỰC TIẾP
+      const rtnPlanSel = document.getElementById("rtnPlanId");
+      const prevPlanVal = rtnPlanSel.value;
+      rtnPlanSel.innerHTML = plans.map(p => `<option value="${p.Plan_ID}">${p.Plan_ID} - ${p.Nhom_He_Thong} (${p.Don_Vi_Thuc_Hien})</option>`).join("");
+      if (prevPlanVal && [...rtnPlanSel.options].some(o => o.value === prevPlanVal)) rtnPlanSel.value = prevPlanVal;
+
+      document.getElementById("planTableBody").innerHTML = plans.map(r => {
+        const st = r.Trang_Thai_Ke_Hoach || "Chờ thực hiện";
+        const badgeStyle = st === "Hoàn thành"
+          ? "bg-emerald-100 text-emerald-800 border-emerald-300"
+          : (st === "Đang thực hiện" ? "bg-amber-100 text-amber-900 border-amber-300" : "bg-blue-50 text-blue-800 border-blue-200");
+        return `
         <tr>
-          <td class="p-2.5 font-mono">${r.Plan_ID || ""}</td>
+          <td class="p-2.5 font-mono font-semibold">${r.Plan_ID || ""}</td>
           <td class="p-2.5">${r.Bo_Phan || ""}</td>
           <td class="p-2.5 font-medium">${r.Nhom_He_Thong || ""}</td>
           <td class="p-2.5">${r.Noi_Dung_Ke_Hoach || ""}</td>
-          <td class="p-2.5">${r.Tan_Suat || ""}</td>
-          <td class="p-2.5">${r.Don_Vi_Thuc_Hien || ""}</td>
-          <td class="p-2.5">${String(r.Ngay_Du_Kien || "").slice(0,10)}</td>
-          <td class="p-2.5"><span class="px-2 py-0.5 rounded bg-blue-50 text-blue-800 font-semibold">${r.Trang_Thai_Ke_Hoach || ""}</span></td>
+          <td class="p-2.5 whitespace-nowrap">${r.Tan_Suat || ""}</td>
+          <td class="p-2.5 font-semibold">${r.Don_Vi_Thuc_Hien || ""}</td>
+          <td class="p-2.5 whitespace-nowrap">${String(r.Ngay_Du_Kien || "").slice(0,10)}</td>
+          <td class="p-2.5">
+            <select onchange="updatePlanStatus('${r.Plan_ID}', this.value)"
+              class="px-2 py-1 rounded-lg border text-[11px] font-semibold outline-none cursor-pointer ${badgeStyle}">
+              <option value="Chờ thực hiện" ${st === "Chờ thực hiện" ? "selected" : ""}>⏳ Chờ thực hiện</option>
+              <option value="Đang thực hiện" ${st === "Đang thực hiện" ? "selected" : ""}>🔧 Đang thực hiện</option>
+              <option value="Hoàn thành" ${st === "Hoàn thành" ? "selected" : ""}>✅ Hoàn thành</option>
+            </select>
+          </td>
         </tr>
-      `).join("");
+      `}).join("");
 
-      document.getElementById("routineTableBody").innerHTML = routines.map(r => `
-        <tr>
-          <td class="p-2.5 font-mono">${r.Routine_ID || ""}</td>
-          <td class="p-2.5">${r.Bo_Phan || ""}</td>
-          <td class="p-2.5">${String(r.Ngay_Thuc_Hien || "").slice(0,10)}</td>
-          <td class="p-2.5">${r.Don_Vi_Hoac_KTV || ""}</td>
+      renderedRoutinesCache = routines.slice().reverse();
+      document.getElementById("routineTableBody").innerHTML = renderedRoutinesCache.map((r, idx) => {
+        const photos = extractRowPhotos(r);
+        const photoBadge = photos.length > 0
+          ? `<button type="button" onclick="event.stopPropagation(); openRoutineViewer(${idx})" class="px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 font-semibold text-[11px] whitespace-nowrap">📷 Xem ${photos.length} ảnh</button>`
+          : `<span class="text-slate-400 text-[11px]">Không có</span>`;
+        return `
+        <tr onclick="openRoutineViewer(${idx})" class="hover:bg-emerald-50/50 cursor-pointer transition">
+          <td class="p-2.5 font-mono font-semibold">${r.Routine_ID || ""}</td>
+          <td class="p-2.5 font-mono text-blue-800">${r.Plan_ID || r.Bo_Phan || ""}</td>
+          <td class="p-2.5 whitespace-nowrap">${String(r.Ngay_Thuc_Hien || "").slice(0,10)}</td>
+          <td class="p-2.5 font-medium">${r.Don_Vi_Hoac_KTV || ""}</td>
           <td class="p-2.5">${r.Noi_Dung_Da_Lam || ""}</td>
+          <td class="p-2.5">${photoBadge}</td>
           <td class="p-2.5 text-emerald-700 font-semibold">${r.Ket_Qua_Nghiem_Thu || ""}</td>
         </tr>
-      `).join("");
+      `}).join("");
 
       renderedIncidentsCache = incidents.slice().reverse();
       document.getElementById("incidentTableBody").innerHTML = renderedIncidentsCache.map((r, idx) => {
@@ -1433,7 +1622,6 @@
       );
     }
 
-    // CAMERA TRỰC TIẾP DÙNG CHUNG CHO CHECK CA ('chk') VÀ SỰ CỐ ('inc')
     async function startLiveCamera(target) {
       if (activeCamTarget && activeCamTarget !== target) {
         stopLiveCamera(activeCamTarget);
@@ -1443,7 +1631,7 @@
         alert(`Đã đủ tối đa ${MAX_PHOTOS} ảnh hiện trường cho phiếu này.`);
         return;
       }
-      const gpsInputId = target === "chk" ? "chkGps" : "incGps";
+      const gpsInputId = target === "chk" ? "chkGps" : (target === "inc" ? "incGps" : "rtnGps");
       if (!isValidGps(document.getElementById(gpsInputId).value)) {
         getGpsLocation(gpsInputId);
       }
@@ -1496,10 +1684,13 @@
 
       const photoIndex = list.length + 1;
       const nowStr = formatLocalDateTime(new Date());
-      const gpsStr = document.getElementById(target === "chk" ? "chkGps" : "incGps").value || "GPS pending";
+      const gpsInputId = target === "chk" ? "chkGps" : (target === "inc" ? "incGps" : "rtnGps");
+      const gpsStr = document.getElementById(gpsInputId).value || "GPS pending";
       const tagLabel = target === "chk"
         ? document.getElementById("chkCheckpoint").value
-        : `SỰ CỐ | ${document.getElementById("incCheckpoint").value || document.getElementById("incDept").value}`;
+        : (target === "inc"
+          ? `SỰ CỐ | ${document.getElementById("incCheckpoint").value || document.getElementById("incDept").value}`
+          : `NGHIỆM THU | ${document.getElementById("rtnPlanId").value}`);
 
       ctx.fillStyle = "rgba(15, 23, 42, 0.78)";
       ctx.fillRect(0, canvas.height - 40, canvas.width, 40);
@@ -1636,7 +1827,82 @@
       }
     });
 
-    // SUBMIT BÁO CÁO SỰ CỐ (BẮT BUỘC GIỜ BẮT ĐẦU/KẾT THÚC + GPS + 1-3 ẢNH CAMERA TRỰC TIẾP)
+    // SUBMIT NGHIỆM THU NHÀ THẦU BẢO TRÌ ĐỊNH KỲ
+    document.getElementById("routineForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const gpsVal = document.getElementById("rtnGps").value;
+      if (!isValidGps(gpsVal)) {
+        alert("⚠️ Bắt buộc phải có tọa độ GPS hợp lệ trước khi lưu biên bản nghiệm thu!");
+        getGpsLocation("rtnGps");
+        return;
+      }
+      if (rtnCapturedPhotos.length === 0) {
+        alert("⚠️ Bắt buộc phải mở Camera chụp ít nhất 1 ảnh nghiệm thu / biên bản nhà thầu (tối đa 3 ảnh)!");
+        return;
+      }
+
+      stopLiveCamera("rtn");
+
+      const endObj = new Date();
+      const startStr = document.getElementById("rtnStartTime").value || formatLocalDateTime(endObj);
+      const endStr = formatLocalDateTime(endObj);
+      document.getElementById("rtnEndTime").value = endStr;
+
+      const btn = document.getElementById("rtnSubmitBtn");
+      btn.disabled = true;
+      btn.textContent = `⏳ Đang lưu nghiệm thu & ${rtnCapturedPhotos.length} ảnh...`;
+
+      try {
+        const planId = document.getElementById("rtnPlanId").value;
+        const plan = (db.Operation_Plan || []).find(p => p.Plan_ID === planId) || {};
+        const autoComplete = document.getElementById("rtnAutoCompletePlan").checked;
+
+        const row = {
+          Routine_ID: "RTN-" + Date.now().toString().slice(-6),
+          Project_ID: plan.Project_ID || getActiveProjectId(),
+          Bo_Phan: plan.Bo_Phan || "Ky_Thuat",
+          Plan_ID: planId,
+          Ngay_Thuc_Hien: endStr.slice(0, 10),
+          Gio_Bat_Dau: startStr,
+          Gio_Ket_Thuc: endStr,
+          Don_Vi_Hoac_KTV: document.getElementById("rtnVendor").value.trim(),
+          Noi_Dung_Da_Lam: `[${planId} | ${startStr.slice(11)} → ${endStr.slice(11)} | ${rtnCapturedPhotos.length} ảnh] ` + document.getElementById("rtnContent").value.trim(),
+          Ket_Qua_Nghiem_Thu: document.getElementById("rtnResult").value,
+          Nguoi_Giam_Sat: currentUser.Email,
+          Toa_Do_GPS: gpsVal,
+          Anh_Chup_Live: rtnCapturedPhotos[0] ? rtnCapturedPhotos[0].dataUrl : "",
+          Anh_Chup_1: rtnCapturedPhotos[0] ? rtnCapturedPhotos[0].dataUrl : "",
+          Anh_Chup_2: rtnCapturedPhotos[1] ? rtnCapturedPhotos[1].dataUrl : "",
+          Anh_Chup_3: rtnCapturedPhotos[2] ? rtnCapturedPhotos[2].dataUrl : ""
+        };
+
+        const result = await postToSheet("Routine_Log", row);
+        if (result.status === "ok" && autoComplete && planId) {
+          await fetch(API_URL, {
+            method: "POST",
+            body: JSON.stringify({
+              action: "updateRow",
+              email: currentUser.Email,
+              sheetName: "Operation_Plan",
+              keyField: "Plan_ID",
+              keyValue: planId,
+              updates: { Trang_Thai_Ke_Hoach: "Hoàn thành" }
+            })
+          });
+        }
+        alert(result.message);
+        if (result.status === "ok") {
+          e.target.reset();
+          resetRoutineSession();
+          await refreshData();
+        }
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Lưu Biên bản Nghiệm thu";
+      }
+    });
+
+    // SUBMIT BÁO CÁO SỰ CỐ
     document.getElementById("incidentForm").addEventListener("submit", async (e) => {
       e.preventDefault();
       const gpsVal = document.getElementById("incGps").value;
