@@ -2030,21 +2030,30 @@
       }
     }
 
+    // HÀM CHUYỂN ĐỔI SỐ LINH HOẠT (HỖ TRỢ CẢ DẤU PHẨY 1,5 VÀ DẤU CHẤM 1.5)
+    function parseFlexibleNumber(val) {
+      if (val === null || val === undefined) return NaN;
+      const cleaned = String(val).trim().replace(/\s+/g, "").replace(",", ".");
+      if (cleaned === "" || cleaned === "-" || cleaned === ".") return NaN;
+      return Number(cleaned);
+    }
+
     // KIỂM TRA VƯỢT NGƯỠNG & KHÓA CHỐNG GIAN LẬN
     function evaluateThreshold() {
       const id = document.getElementById("chkCheckpoint").value;
       const cp = (db.Checkpoints || []).find(c => c.Checkpoint_ID === id);
       const rawVal = document.getElementById("chkValue").value.trim();
-      const val = parseFloat(rawVal);
+      const val = parseFlexibleNumber(rawVal);
+      const minVal = cp ? parseFlexibleNumber(cp.Nguong_Min) : NaN;
+      const maxVal = cp ? parseFlexibleNumber(cp.Nguong_Max) : NaN;
+
       const statusSel = document.getElementById("chkStatus");
       const alertBox = document.getElementById("chkThresholdAlertBox");
       const alertTitle = document.getElementById("chkThresholdAlertTitle");
       const alertDesc = document.getElementById("chkThresholdAlertDesc");
       const noteLabel = document.getElementById("chkNoteLabel");
 
-      if (cp && rawVal !== "" && !isNaN(val) && cp.Nguong_Min !== "" && cp.Nguong_Max !== "") {
-        const minVal = Number(cp.Nguong_Min);
-        const maxVal = Number(cp.Nguong_Max);
+      if (cp && rawVal !== "" && !isNaN(val) && !isNaN(minVal) && !isNaN(maxVal)) {
         const unit = cp.Don_Vi_Do || "";
 
         if (val < minVal || val > maxVal) {
@@ -2062,7 +2071,7 @@
 
       statusSel.disabled = false;
       alertBox.classList.add("hidden");
-      if (cp && rawVal !== "" && !isNaN(val) && cp.Nguong_Min !== "" && cp.Nguong_Max !== "") {
+      if (cp && rawVal !== "" && !isNaN(val) && !isNaN(minVal) && !isNaN(maxVal)) {
         statusSel.value = "Bình thường";
       }
       onManualStatusChange();
