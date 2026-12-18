@@ -601,6 +601,37 @@
                 </button>
               </div>
 
+              <!-- KHỐI VIDEO HIỆN TRƯỜNG SỰ CỐ (TỐI ĐA 30 GIÂY) -->
+              <div class="bg-slate-50 p-3 rounded-xl border border-slate-300 space-y-2">
+                <div class="flex items-center justify-between">
+                  <label class="font-semibold text-slate-800">🎥 Video hiện trường (Tối đa 30s)</label>
+                  <span id="incVideoTimer" class="hidden text-[10px] px-2 py-0.5 rounded bg-red-600 text-white font-mono font-bold">00:00 / 00:30</span>
+                </div>
+
+                <!-- Xem trực tiếp khi đang quay -->
+                <div id="incVideoLiveBox" class="hidden space-y-2">
+                  <video id="incVideoLivePreview" autoplay muted playsinline class="w-full rounded-lg bg-black max-h-56 object-cover"></video>
+                  <button type="button" onclick="stopIncidentVideoRecord()"
+                    class="w-full py-2 bg-red-600 hover:bg-red-500 text-white font-semibold rounded-lg">
+                    ■ Dừng quay video
+                  </button>
+                </div>
+
+                <!-- Xem lại video đã quay -->
+                <div id="incVideoPlaybackBox" class="hidden space-y-1.5">
+                  <video id="incVideoPlayback" controls playsinline class="w-full rounded-lg bg-black max-h-56"></video>
+                  <div class="flex items-center justify-between text-[10px]">
+                    <span id="incVideoMetaText" class="text-emerald-700 font-mono">Đã quay xong</span>
+                    <button type="button" onclick="clearIncidentVideo()" class="text-red-600 font-semibold hover:underline">✕ Xóa / Quay lại</button>
+                  </div>
+                </div>
+
+                <button type="button" id="incStartVideoBtn" onclick="startIncidentVideoRecord()"
+                  class="w-full py-2.5 bg-slate-900 hover:bg-slate-800 text-white font-semibold rounded-lg flex items-center justify-center gap-1.5">
+                  <span>🎥 Quay video hiện trường (Tối đa 30s)</span>
+                </button>
+              </div>
+
               <div class="grid grid-cols-2 gap-2">
                 <div>
                   <label class="font-semibold text-slate-700 block mb-1">Người phụ trách</label>
@@ -624,7 +655,7 @@
             <div class="flex items-center justify-between mb-3">
               <div>
                 <h3 class="font-bold text-base text-slate-900">Danh sách Sự cố & Khắc phục</h3>
-                <p class="text-[11px] text-slate-500">Bấm <strong>▶️ Sửa / Chốt xong</strong> để cập nhật cùng 1 dòng dữ liệu, hoặc bấm dòng bất kỳ để xem ảnh</p>
+                <p class="text-[11px] text-slate-500">Bấm <strong>▶️ Sửa / Chốt xong</strong> để cập nhật cùng 1 dòng dữ liệu, hoặc bấm dòng bất kỳ để xem ảnh & video</p>
               </div>
               <button onclick="exportTableCsv('Incident_Repair_Log')" class="px-3 py-1.5 bg-emerald-700 text-white text-xs font-semibold rounded-lg">⬇ Xuất CSV</button>
             </div>
@@ -637,7 +668,7 @@
                     <th class="p-2.5">Bộ phận</th>
                     <th class="p-2.5">Mô tả sự cố</th>
                     <th class="p-2.5">Biện pháp xử lý</th>
-                    <th class="p-2.5">Ảnh hiện trường</th>
+                    <th class="p-2.5">Ảnh / Video</th>
                     <th class="p-2.5">Thao tác / Trạng thái</th>
                   </tr>
                 </thead>
@@ -902,13 +933,13 @@
 
   <canvas id="sharedPhotoCanvas" class="hidden"></canvas>
 
-  <!-- MODAL XEM PHÓNG TO 3 ẢNH HIỆN TRƯỜNG -->
+  <!-- MODAL XEM PHÓNG TO 3 ẢNH & VIDEO HIỆN TRƯỜNG -->
   <div id="photoViewerModal" onclick="if(event.target===this) closePhotoViewer()"
     class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl shadow-2xl max-w-4xl w-full max-h-[90vh] flex flex-col overflow-hidden">
       <div class="px-5 py-3.5 bg-blue-950 text-white flex items-center justify-between">
         <div>
-          <h4 id="modalTitle" class="font-bold text-sm">Chi tiết Ảnh Hiện trường</h4>
+          <h4 id="modalTitle" class="font-bold text-sm">Chi tiết Ảnh & Video Hiện trường</h4>
           <p id="modalSubTitle" class="text-[11px] text-blue-200 font-mono mt-0.5"></p>
         </div>
         <button type="button" onclick="closePhotoViewer()" class="px-3 py-1.5 bg-slate-800 hover:bg-red-600 rounded-lg text-xs font-semibold">✕ Đóng</button>
@@ -938,6 +969,16 @@
     let chkCapturedPhotos = [];
     let incCapturedPhotos = [];
     let rtnCapturedPhotos = [];
+
+    // BIẾN QUẢN LÝ VIDEO HIỆN TRƯỜNG SỰ CỐ (TỐI ĐA 30S)
+    const MAX_VIDEO_SECONDS = 30;
+    let incMediaRecorder = null;
+    let incVideoStream = null;
+    let incVideoChunks = [];
+    let incVideoTimerInterval = null;
+    let incVideoSeconds = 0;
+    let incRecordedVideoDataUrl = "";
+
     let renderedChecklistsCache = [];
     let renderedIncidentsCache = [];
     let renderedRoutinesCache = [];
@@ -1145,6 +1186,16 @@
         ? `<div class="flex justify-end"><button type="button" onclick="closePhotoViewer(); resumeIncident('${row.Incident_ID}')" class="px-4 py-2 bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold rounded-xl shadow">▶️ Mở lại để cập nhật sửa chữa & chốt Hoàn tất</button></div>`
         : "";
 
+      const videoHtml = row.Video_Su_Co
+        ? `<div class="bg-slate-900 rounded-xl overflow-hidden border border-slate-300">
+             <div class="px-3 py-1.5 bg-slate-800 text-white text-[11px] font-semibold flex items-center justify-between">
+               <span>🎥 Video hiện trường sự cố</span>
+               ${String(row.Video_Su_Co).startsWith("http") ? `<a href="${row.Video_Su_Co}" target="_blank" class="px-2 py-0.5 bg-blue-600 hover:bg-blue-500 rounded text-white">↗ Mở gốc</a>` : ""}
+             </div>
+             <video src="${row.Video_Su_Co}" controls playsinline class="w-full max-h-80 bg-black"></video>
+           </div>`
+        : "";
+
       const metaHtml = `
         ${resumeBtnHtml}
         <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5 bg-red-50/60 p-3 rounded-xl border border-red-200">
@@ -1155,6 +1206,7 @@
           <div class="md:col-span-2"><span class="text-slate-500">Mô tả sự cố:</span> <strong class="text-slate-900">${row.Mo_Ta_Su_Co || "-"}</strong></div>
           <div class="md:col-span-2"><span class="text-slate-500">Biện pháp xử lý:</span> <span>${row.Bien_Phap_Xu_Ly || "Chưa cập nhật"}</span></div>
         </div>
+        ${videoHtml}
       `;
       renderModalGallery(metaHtml, photos, row.Incident_ID || "suco", [
         "Ảnh 1: Hiện trạng sự cố",
@@ -1267,6 +1319,7 @@
       document.getElementById("incSubmitBtn").textContent = "Ghi nhận Phiếu Sự cố";
       incCapturedPhotos = [];
       renderCapturedPhotosUI("inc");
+      clearIncidentVideo();
       getGpsLocation("incGps");
     }
 
@@ -1301,8 +1354,17 @@
         gps: row.Toa_Do_GPS || ""
       }));
       renderCapturedPhotosUI("inc");
-      getGpsLocation("incGps");
 
+      clearIncidentVideo();
+      if (row.Video_Su_Co) {
+        incRecordedVideoDataUrl = row.Video_Su_Co;
+        document.getElementById("incVideoPlayback").src = row.Video_Su_Co;
+        document.getElementById("incVideoMetaText").textContent = "Video đã lưu trước đó";
+        document.getElementById("incVideoPlaybackBox").classList.remove("hidden");
+        document.getElementById("incStartVideoBtn").classList.add("hidden");
+      }
+
+      getGpsLocation("incGps");
       document.getElementById("incidentForm").scrollIntoView({ behavior: "smooth", block: "start" });
     }
 
@@ -1484,6 +1546,7 @@
     function switchTab(tabId) {
       if (activeCamTarget) stopLiveCamera(activeCamTarget);
       if (activeQrTarget) stopQrScanner(activeQrTarget);
+      stopIncidentVideoRecord();
       document.querySelectorAll(".tab-panel").forEach(p => p.classList.add("hidden"));
       document.getElementById(`tab-${tabId}`).classList.remove("hidden");
       document.querySelectorAll(".nav-btn").forEach(b => {
@@ -1681,9 +1744,10 @@
       renderedIncidentsCache = incidents.slice().reverse();
       document.getElementById("incidentTableBody").innerHTML = renderedIncidentsCache.map((r, idx) => {
         const photos = extractRowPhotos(r);
+        const hasVideo = !!r.Video_Su_Co;
         const isDone = r.Trang_Thai === "Hoàn tất";
-        const photoBadge = photos.length > 0
-          ? `<button type="button" onclick="event.stopPropagation(); openIncidentViewer(${idx})" class="px-2.5 py-1 rounded-lg bg-red-50 hover:bg-red-100 text-red-800 border border-red-200 font-semibold text-[11px] whitespace-nowrap">📷 Xem ${photos.length} ảnh</button>`
+        const photoBadge = (photos.length > 0 || hasVideo)
+          ? `<button type="button" onclick="event.stopPropagation(); openIncidentViewer(${idx})" class="px-2.5 py-1 rounded-lg bg-red-50 hover:bg-red-100 text-red-800 border border-red-200 font-semibold text-[11px] whitespace-nowrap">${photos.length > 0 ? `📷 ${photos.length} ảnh` : ""}${hasVideo ? `${photos.length > 0 ? " • " : ""}🎥 Video` : ""}</button>`
           : `<span class="text-slate-400 text-[11px]">Không có</span>`;
         const actionBtn = !isDone
           ? `<button type="button" onclick="event.stopPropagation(); resumeIncident('${r.Incident_ID}')" class="px-2.5 py-1 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-[11px] whitespace-nowrap">▶️ Sửa / Chốt xong</button>`
@@ -2053,6 +2117,7 @@
       if (activeCamTarget && activeCamTarget !== target) {
         stopLiveCamera(activeCamTarget);
       }
+      if (target === "inc") stopIncidentVideoRecord();
       const list = getPhotoList(target);
       if (list.length >= MAX_PHOTOS) {
         alert(`Đã đủ tối đa ${MAX_PHOTOS} ảnh hiện trường cho phiếu này.`);
@@ -2158,6 +2223,117 @@
       } else {
         renderCapturedPhotosUI(target);
       }
+    }
+
+    // ===== HÀM QUAY VIDEO HIỆN TRƯỜNG SỰ CỐ (TỐI ĐA 30 GIÂY) =====
+    function formatVideoTimer(sec) {
+      return `00:${String(sec).padStart(2, "0")}`;
+    }
+
+    async function startIncidentVideoRecord() {
+      if (activeCamTarget) stopLiveCamera(activeCamTarget);
+
+      try {
+        incVideoStream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: { ideal: "environment" }, width: { ideal: 640 }, height: { ideal: 480 } },
+          audio: true
+        });
+      } catch (err) {
+        try {
+          incVideoStream = await navigator.mediaDevices.getUserMedia({
+            video: { facingMode: { ideal: "environment" }, width: { ideal: 640 }, height: { ideal: 480 } },
+            audio: false
+          });
+        } catch (err2) {
+          alert("Không thể mở Camera quay video (" + err2.message + "). Vui lòng cấp quyền Camera.");
+          return;
+        }
+      }
+
+      const liveBox = document.getElementById("incVideoLiveBox");
+      const liveVideo = document.getElementById("incVideoLivePreview");
+      const playBox = document.getElementById("incVideoPlaybackBox");
+      const startBtn = document.getElementById("incStartVideoBtn");
+      const timerEl = document.getElementById("incVideoTimer");
+
+      liveVideo.srcObject = incVideoStream;
+      liveBox.classList.remove("hidden");
+      playBox.classList.add("hidden");
+      startBtn.classList.add("hidden");
+      timerEl.classList.remove("hidden");
+
+      incVideoChunks = [];
+      const mimeType = MediaRecorder.isTypeSupported("video/webm;codecs=vp8,opus")
+        ? "video/webm;codecs=vp8,opus"
+        : (MediaRecorder.isTypeSupported("video/mp4") ? "video/mp4" : "");
+
+      const options = { videoBitsPerSecond: 400000 }; // ~1.5 MB cho 30s
+      if (mimeType) options.mimeType = mimeType;
+
+      incMediaRecorder = new MediaRecorder(incVideoStream, options);
+
+      incMediaRecorder.ondataavailable = (e) => {
+        if (e.data && e.data.size > 0) incVideoChunks.push(e.data);
+      };
+
+      incMediaRecorder.onstop = () => {
+        clearInterval(incVideoTimerInterval);
+        if (incVideoStream) {
+          incVideoStream.getTracks().forEach(t => t.stop());
+          incVideoStream = null;
+        }
+
+        const blobType = incMediaRecorder.mimeType || "video/webm";
+        const blob = new Blob(incVideoChunks, { type: blobType });
+        const sizeMB = (blob.size / (1024 * 1024)).toFixed(2);
+
+        const reader = new FileReader();
+        reader.onloadend = () => {
+          incRecordedVideoDataUrl = reader.result;
+          const playVideo = document.getElementById("incVideoPlayback");
+          playVideo.src = incRecordedVideoDataUrl;
+          document.getElementById("incVideoMetaText").textContent = `Đã lưu video (${incVideoSeconds}s • ${sizeMB} MB)`;
+          liveBox.classList.add("hidden");
+          playBox.classList.remove("hidden");
+        };
+        reader.readAsDataURL(blob);
+      };
+
+      incMediaRecorder.start();
+      incVideoSeconds = 0;
+      timerEl.textContent = `${formatVideoTimer(incVideoSeconds)} / 00:30`;
+
+      incVideoTimerInterval = setInterval(() => {
+        incVideoSeconds++;
+        timerEl.textContent = `${formatVideoTimer(incVideoSeconds)} / 00:30`;
+        if (incVideoSeconds >= MAX_VIDEO_SECONDS) {
+          stopIncidentVideoRecord();
+        }
+      }, 1000);
+    }
+
+    function stopIncidentVideoRecord() {
+      if (incMediaRecorder && incMediaRecorder.state === "recording") {
+        incMediaRecorder.stop();
+      }
+    }
+
+    function clearIncidentVideo() {
+      stopIncidentVideoRecord();
+      clearInterval(incVideoTimerInterval);
+      if (incVideoStream) {
+        incVideoStream.getTracks().forEach(t => t.stop());
+        incVideoStream = null;
+      }
+      incRecordedVideoDataUrl = "";
+      incVideoChunks = [];
+      incVideoSeconds = 0;
+      const playEl = document.getElementById("incVideoPlayback");
+      if (playEl) playEl.src = "";
+      document.getElementById("incVideoPlaybackBox")?.classList.add("hidden");
+      document.getElementById("incVideoLiveBox")?.classList.add("hidden");
+      document.getElementById("incVideoTimer")?.classList.add("hidden");
+      document.getElementById("incStartVideoBtn")?.classList.remove("hidden");
     }
 
     function toggleQrScanner(target) {
@@ -2464,6 +2640,7 @@
       }
 
       stopLiveCamera("inc");
+      stopIncidentVideoRecord();
 
       const endObj = new Date();
       const startStr = document.getElementById("incStartTime").value || formatLocalDateTime(endObj);
@@ -2474,7 +2651,7 @@
 
       const btn = document.getElementById("incSubmitBtn");
       btn.disabled = true;
-      btn.textContent = `⏳ Đang lưu sự cố & ${incCapturedPhotos.length} ảnh...`;
+      btn.textContent = `⏳ Đang lưu sự cố & ${incCapturedPhotos.length} ảnh${incRecordedVideoDataUrl ? " + video" : ""}...`;
 
       try {
         const editingId = document.getElementById("incEditingId").value.trim();
@@ -2487,7 +2664,7 @@
           Gio_Bat_Dau: startStr,
           Gio_Ket_Thuc: endStr,
           Nguon_Phat_Hien: `Web App vanhue.id.vn (GPS: ${gpsVal})`,
-          Mo_Ta_Su_Co: `[${startStr.slice(11)} → ${endStr.slice(11)} | ${incCapturedPhotos.length} ảnh] ` + document.getElementById("incDesc").value,
+          Mo_Ta_Su_Co: `[${startStr.slice(11)} → ${endStr.slice(11)} | ${incCapturedPhotos.length} ảnh${incRecordedVideoDataUrl ? " + 1 video" : ""}] ` + document.getElementById("incDesc").value,
           Nguyen_Nhan: causeVal,
           Bien_Phap_Xu_Ly: document.getElementById("incAction").value,
           Nguoi_Phu_Trach: document.getElementById("incOwner").value,
@@ -2497,15 +2674,17 @@
           Anh_Chup_Live: incCapturedPhotos[0] ? incCapturedPhotos[0].dataUrl : "",
           Anh_Chup_1: incCapturedPhotos[0] ? incCapturedPhotos[0].dataUrl : "",
           Anh_Chup_2: incCapturedPhotos[1] ? incCapturedPhotos[1].dataUrl : "",
-          Anh_Chup_3: incCapturedPhotos[2] ? incCapturedPhotos[2].dataUrl : ""
+          Anh_Chup_3: incCapturedPhotos[2] ? incCapturedPhotos[2].dataUrl : "",
+          Video_Su_Co: incRecordedVideoDataUrl || ""
         };
 
         if (editingId) {
-          // Bỏ qua các ảnh cũ dạng link https:// để Google Sheets giữ nguyên công thức =IMAGE(...)
+          // Bỏ qua các ảnh/video cũ dạng link https:// để Google Sheets giữ nguyên dữ liệu cũ
           if (String(payloadFields.Anh_Chup_1 || "").startsWith("http")) delete payloadFields.Anh_Chup_1;
           if (String(payloadFields.Anh_Chup_2 || "").startsWith("http")) delete payloadFields.Anh_Chup_2;
           if (String(payloadFields.Anh_Chup_3 || "").startsWith("http")) delete payloadFields.Anh_Chup_3;
           if (String(payloadFields.Anh_Chup_Live || "").startsWith("http")) delete payloadFields.Anh_Chup_Live;
+          if (String(payloadFields.Video_Su_Co || "").startsWith("http")) delete payloadFields.Video_Su_Co;
         }
 
         let result;
