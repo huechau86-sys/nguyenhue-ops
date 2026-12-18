@@ -1186,13 +1186,27 @@
         ? `<div class="flex justify-end"><button type="button" onclick="closePhotoViewer(); resumeIncident('${row.Incident_ID}')" class="px-4 py-2 bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold rounded-xl shadow">▶️ Mở lại để cập nhật sửa chữa & chốt Hoàn tất</button></div>`
         : "";
 
+      let videoPlayerHtml = "";
+      if (row.Video_Su_Co) {
+        const vidUrl = String(row.Video_Su_Co).trim();
+        const driveIdMatch = vidUrl.match(/[?&]id=([^&#]+)/) || vidUrl.match(/\/d\/([^/?#]+)/);
+        if (driveIdMatch) {
+          // Nhúng trình phát video chính thức của Google Drive
+          const embedUrl = `https://drive.google.com/file/d/${driveIdMatch[1]}/preview`;
+          videoPlayerHtml = `<iframe src="${embedUrl}" class="w-full h-72 bg-black border-0" allow="autoplay; fullscreen" allowfullscreen></iframe>`;
+        } else {
+          // Trường hợp là video base64 (vừa quay chưa tải lên Drive)
+          videoPlayerHtml = `<video src="${vidUrl}" controls playsinline class="w-full max-h-80 bg-black"></video>`;
+        }
+      }
+
       const videoHtml = row.Video_Su_Co
         ? `<div class="bg-slate-900 rounded-xl overflow-hidden border border-slate-300">
              <div class="px-3 py-1.5 bg-slate-800 text-white text-[11px] font-semibold flex items-center justify-between">
                <span>🎥 Video hiện trường sự cố</span>
                ${String(row.Video_Su_Co).startsWith("http") ? `<a href="${row.Video_Su_Co}" target="_blank" class="px-2 py-0.5 bg-blue-600 hover:bg-blue-500 rounded text-white">↗ Mở gốc</a>` : ""}
              </div>
-             <video src="${row.Video_Su_Co}" controls playsinline class="w-full max-h-80 bg-black"></video>
+             ${videoPlayerHtml}
            </div>`
         : "";
 
