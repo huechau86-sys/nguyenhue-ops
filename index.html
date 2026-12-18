@@ -996,6 +996,16 @@
     let maint12mChartInstance = null;
     let plan12mChartInstance = null;
 
+    // ĐỔI EMAIL -> HỌ TÊN ĐỂ ẨN THÔNG TIN EMAIL TRÊN BẢNG, MODAL VÀ CSV
+    function getDisplayName(emailOrName) {
+      const val = String(emailOrName || "").trim();
+      if (!val) return "";
+      if (!val.includes("@")) return val;
+      const lower = val.toLowerCase();
+      const user = (db.Users || []).find(u => String(u.Email || "").trim().toLowerCase() === lower);
+      return (user && user.Ho_Ten) ? user.Ho_Ten : val;
+    }
+
     function formatVNTime(val) {
       if (!val) return "";
       const str = String(val).trim();
@@ -1137,7 +1147,7 @@
       const timeStr = formatStartEndVN(row.Gio_Bat_Dau, row.Gio_Ket_Thuc) || formatVNTime(row.Ngay_Gio);
 
       document.getElementById("modalTitle").textContent = `Check ca: ${row.Checkpoint_ID || ""} • ${row.Bo_Phan || ""} (${row.Danh_Gia || ""})`;
-      document.getElementById("modalSubTitle").textContent = `Thời gian (GMT+7): ${timeStr} | GPS: ${row.Toa_Do_GPS || "Không có"} | Người kiểm tra: ${row.Nguoi_Kiem_Tra || ""}`;
+      document.getElementById("modalSubTitle").textContent = `Thời gian (GMT+7): ${timeStr} | GPS: ${row.Toa_Do_GPS || "Không có"} | Người kiểm tra: ${getDisplayName(row.Nguoi_Kiem_Tra)}`;
 
       const metaHtml = `
         <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5 bg-slate-50 p-3 rounded-xl border border-slate-200">
@@ -1541,7 +1551,6 @@
       const isBql = currentUser.Role === "Partner_Admin";
       const isManager = isSuperAdmin || isBql;
 
-      // 1. Phân quyền hiển thị tab
       const allTabs = ["dashboard", "checklist", "plan", "incident", "maint_finance", "ops_finance", "checkpoints", "admin"];
       allTabs.forEach(tab => {
         const btn = document.querySelector(`.nav-btn[data-tab="${tab}"]`);
@@ -1551,17 +1560,14 @@
         } else if (isManager) {
           btn.classList.remove("hidden");
         } else {
-          // Kỹ thuật, Vệ sinh, Bảo vệ chỉ thấy 2 tab: Quét QR & Check ca, Sự cố & Sửa chữa
           btn.classList.toggle("hidden", tab !== "checklist" && tab !== "incident");
         }
       });
 
-      // 2. Ẩn thanh lọc bộ phận & chọn dự án với nhân viên hiện trường
       const deptBar = document.getElementById("deptFilterBar");
       if (deptBar) deptBar.classList.toggle("hidden", !isManager);
       document.getElementById("projectSelect").classList.toggle("hidden", !isSuperAdmin);
 
-      // 3. Banner & khóa các nút gửi form với BQL (Partner_Admin chỉ xem & xuất CSV)
       document.getElementById("readOnlyBanner").classList.toggle("hidden", !isBql);
       ["checklistForm", "routineForm", "incidentForm", "maintExpForm", "opsExpForm"].forEach(formId => {
         const form = document.getElementById(formId);
@@ -1581,7 +1587,6 @@
       });
       selectedProject = prjSelect.value;
 
-      // 4. Nhân viên hiện trường mở thẳng tab Quét QR & Check ca
       if (!isManager) {
         switchTab("checklist");
       }
@@ -1741,7 +1746,7 @@
           <td class="p-2.5"><span class="px-2 py-0.5 rounded-full text-[11px] font-semibold ${r.Danh_Gia === 'Bất thường' ? 'bg-red-100 text-red-700' : 'bg-emerald-100 text-emerald-700'}">${r.Danh_Gia || ""}</span></td>
           <td class="p-2.5">${photoBadge}</td>
           <td class="p-2.5 font-mono text-[11px] text-slate-600">${r.Toa_Do_GPS || ""}</td>
-          <td class="p-2.5 text-slate-500">${r.Nguoi_Kiem_Tra || ""}</td>
+          <td class="p-2.5 text-slate-700 font-medium">${getDisplayName(r.Nguoi_Kiem_Tra)}</td>
         </tr>
       `}).join("");
 
@@ -2289,7 +2294,7 @@
       ctx.font = "bold 11px monospace";
       ctx.fillText(`[Ảnh ${photoIndex}/${MAX_PHOTOS}] ${tagLabel} | ${nowStr}`, 8, canvas.height - 24);
       ctx.fillStyle = "#fde047";
-      ctx.fillText(`GPS: ${gpsStr} | ${currentUser.Email}`, 8, canvas.height - 8);
+      ctx.fillText(`GPS: ${gpsStr} | ${currentUser.Ho_Ten || currentUser.Email}`, 8, canvas.height - 8);
 
       let quality = 0.6;
       let dataUrl = canvas.toDataURL("image/jpeg", quality);
@@ -2562,7 +2567,7 @@
           Thoi_Gian_Thuc_Hien_Giay: durationSec,
           Ca_Truc: document.getElementById("chkShift").value,
           Checkpoint_ID: cpId,
-          Nguoi_Kiem_Tra: currentUser.Email,
+          Nguoi_Kiem_Tra: currentUser.Ho_Ten || currentUser.Email,
           Ket_Qua_Do: measuredVal,
           Danh_Gia: statusVal,
           Ghi_Chu: `[Bắt đầu: ${startStr.slice(11)} - Kết thúc: ${endStr.slice(11)} (${durationSec}s) | ${chkCapturedPhotos.length} ảnh] ${noteText}`.trim(),
@@ -2652,7 +2657,7 @@
           Don_Vi_Hoac_KTV: vendor,
           Noi_Dung_Da_Lam: `[${planId}${cpId ? ' | ' + cpId : ''} | ${rtnCapturedPhotos.length} ảnh] ${contentRaw}`,
           Ket_Qua_Nghiem_Thu: statusText,
-          Nguoi_Giam_Sat: currentUser.Email,
+          Nguoi_Giam_Sat: currentUser.Ho_Ten || currentUser.Email,
           Toa_Do_GPS: gpsVal,
           Anh_Bien_Ban: rtnCapturedPhotos[0] ? rtnCapturedPhotos[0].dataUrl : "",
           Anh_Chup_1: rtnCapturedPhotos[0] ? rtnCapturedPhotos[0].dataUrl : "",
@@ -2904,6 +2909,9 @@
           let val = r[h] ?? "";
           if (timeFields.includes(h) && String(val).includes("T")) {
             val = h.startsWith("Gio_") || h === "Ngay_Gio" ? formatVNTime(val) : formatVNDateOnly(val);
+          }
+          if (h === "Nguoi_Kiem_Tra" || h === "Nguoi_Giam_Sat") {
+            val = getDisplayName(val);
           }
           return `"${String(val).replace(/"/g, '""')}"`;
         }).join(","))
