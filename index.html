@@ -101,7 +101,7 @@
       </div>
     </header>
 
-    <!-- THANH ĐIỀU HƯỚNG 8 MODULE -->
+    <!-- THANH ĐIỀU HƯỚNG 7 MODULE (CHỈ GIỮ QUỸ BẢO TRÌ) -->
     <nav class="bg-white border-b border-slate-200 sticky top-[98px] z-20 shadow-sm">
       <div class="max-w-7xl mx-auto px-4 py-2 flex items-center gap-1.5 overflow-x-auto text-xs">
         <button onclick="switchTab('dashboard')" data-tab="dashboard" class="nav-btn tab-active px-3.5 py-2 rounded-lg shrink-0 transition">📊 Tổng quan & Biểu đồ</button>
@@ -109,7 +109,6 @@
         <button onclick="switchTab('plan')" data-tab="plan" class="nav-btn text-slate-600 hover:bg-slate-100 px-3.5 py-2 rounded-lg shrink-0 transition">📅 Kế hoạch & Định kỳ</button>
         <button onclick="switchTab('incident')" data-tab="incident" class="nav-btn text-slate-600 hover:bg-slate-100 px-3.5 py-2 rounded-lg shrink-0 transition">🛠️ Sự cố & Sửa chữa</button>
         <button onclick="switchTab('maint_finance')" data-tab="maint_finance" class="nav-btn text-slate-600 hover:bg-slate-100 px-3.5 py-2 rounded-lg shrink-0 transition">🏗️ Quỹ Bảo trì (2%)</button>
-        <button onclick="switchTab('ops_finance')" data-tab="ops_finance" class="nav-btn text-slate-600 hover:bg-slate-100 px-3.5 py-2 rounded-lg shrink-0 transition">💼 Quỹ Vận hành</button>
         <button onclick="switchTab('checkpoints')" data-tab="checkpoints" class="nav-btn text-slate-600 hover:bg-slate-100 px-3.5 py-2 rounded-lg shrink-0 transition">📍 Danh mục Điểm QR</button>
         <button id="adminTabBtn" onclick="switchTab('admin')" data-tab="admin" class="hidden nav-btn text-slate-600 hover:bg-slate-100 px-3.5 py-2 rounded-lg shrink-0 transition">🔐 Quản trị Dự án & User</button>
       </div>
@@ -126,7 +125,7 @@
 
       <!-- TAB 1: DASHBOARD -->
       <section id="tab-dashboard" class="tab-panel space-y-6">
-        <div class="grid grid-cols-2 lg:grid-cols-6 gap-3">
+        <div class="grid grid-cols-2 lg:grid-cols-5 gap-3">
           <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
             <p class="text-[11px] font-medium text-slate-500 uppercase">Lượt Check ca</p>
             <p id="kpiChecklist" class="text-2xl font-bold text-slate-900 mt-1">0</p>
@@ -144,10 +143,6 @@
             <p id="kpiMaintBal" class="text-lg font-bold text-emerald-700 mt-1">0 ₫</p>
           </div>
           <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
-            <p class="text-[11px] font-medium text-slate-500 uppercase">Số dư Quỹ Vận hành</p>
-            <p id="kpiOpsBal" class="text-lg font-bold text-indigo-700 mt-1">0 ₫</p>
-          </div>
-          <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
             <p class="text-[11px] font-medium text-slate-500 uppercase">Tổng đã giải ngân</p>
             <p id="kpiTotalSpent" class="text-lg font-bold text-amber-700 mt-1">0 ₫</p>
           </div>
@@ -159,7 +154,7 @@
             <div class="h-64"><canvas id="workChart"></canvas></div>
           </div>
           <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
-            <h3 class="font-bold text-sm text-slate-800 mb-3">Đối chiếu Ngân sách 2 Quỹ (Dự toán vs. Đã chi)</h3>
+            <h3 class="font-bold text-sm text-slate-800 mb-3">Ngân sách Quỹ Bảo trì 2% (Dự toán vs. Đã chi)</h3>
             <div class="h-64"><canvas id="budgetChart"></canvas></div>
           </div>
         </div>
@@ -759,83 +754,7 @@
         </div>
       </section>
 
-      <!-- TAB 6: QUỸ VẬN HÀNH -->
-      <section id="tab-ops_finance" class="tab-panel hidden space-y-6">
-        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
-          <div class="flex items-center justify-between mb-3">
-            <h3 class="font-bold text-base text-slate-900">Dự toán Quỹ Vận hành (Operations_Budget)</h3>
-            <button onclick="exportTableCsv('Operations_Budget')" class="px-3 py-1.5 bg-emerald-700 text-white text-xs font-semibold rounded-lg">⬇ Xuất Dự toán</button>
-          </div>
-          <div class="overflow-x-auto">
-            <table class="w-full text-left border-collapse text-xs">
-              <thead>
-                <tr class="bg-slate-100 text-slate-700 border-b border-slate-200">
-                  <th class="p-2.5">Mã Ngân sách</th>
-                  <th class="p-2.5">Bộ phận</th>
-                  <th class="p-2.5">Hạng mục dự toán</th>
-                  <th class="p-2.5 text-right">Dự toán (VNĐ)</th>
-                  <th class="p-2.5 text-right">Đã chi thực tế</th>
-                  <th class="p-2.5 text-right">Số dư còn lại</th>
-                </tr>
-              </thead>
-              <tbody id="opsBudgetBody" class="divide-y divide-slate-100"></tbody>
-            </table>
-          </div>
-        </div>
-
-        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
-            <h3 class="font-bold text-base text-slate-900 mb-3">Nhập Chi phí Quỹ Vận hành</h3>
-            <form id="opsExpForm" class="space-y-3 text-xs">
-              <div>
-                <label class="font-semibold text-slate-700 block mb-1">Hạng mục Dự toán Vận hành</label>
-                <select id="oExpBudgetId" required class="w-full p-2.5 rounded-lg border border-slate-300 bg-white"></select>
-              </div>
-              <div>
-                <label class="font-semibold text-slate-700 block mb-1">Nội dung chi</label>
-                <input type="text" id="oExpDesc" required placeholder="VD: Mua vật tư tiêu hao vệ sinh, hóa chất hồ bơi" class="w-full p-2.5 rounded-lg border border-slate-300" />
-              </div>
-              <div class="grid grid-cols-2 gap-2">
-                <div>
-                  <label class="font-semibold text-slate-700 block mb-1">Số tiền thực tế (VNĐ)</label>
-                  <input type="number" id="oExpAmount" required placeholder="VD: 150000" class="w-full p-2.5 rounded-lg border border-slate-300" />
-                </div>
-                <div>
-                  <label class="font-semibold text-slate-700 block mb-1">Số Tờ trình / Phiếu chi</label>
-                  <input type="text" id="oExpDoc" placeholder="VD: TTr-02/2026" class="w-full p-2.5 rounded-lg border border-slate-300" />
-                </div>
-              </div>
-              <button type="submit" class="w-full py-3 bg-indigo-900 hover:bg-indigo-800 text-white font-semibold rounded-xl shadow">
-                Lưu Khoản chi Vận hành
-              </button>
-            </form>
-          </div>
-
-          <div class="lg:col-span-2 bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
-            <div class="flex items-center justify-between mb-3">
-              <h3 class="font-bold text-base text-slate-900">Nhật ký Chi phí Quỹ Vận hành (Operations_Expenses)</h3>
-              <button onclick="exportTableCsv('Operations_Expenses')" class="px-3 py-1.5 bg-emerald-700 text-white text-xs font-semibold rounded-lg">⬇ Xuất Chi phí</button>
-            </div>
-            <div class="overflow-x-auto">
-              <table class="w-full text-left border-collapse text-xs">
-                <thead>
-                  <tr class="bg-slate-100 text-slate-700 border-b border-slate-200">
-                    <th class="p-2.5">Mã Chi</th>
-                    <th class="p-2.5">Ngày chi</th>
-                    <th class="p-2.5">Mã NS</th>
-                    <th class="p-2.5">Nội dung chi</th>
-                    <th class="p-2.5 text-right">Số tiền</th>
-                    <th class="p-2.5">Trạng thái</th>
-                  </tr>
-                </thead>
-                <tbody id="opsExpBody" class="divide-y divide-slate-100"></tbody>
-              </table>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- TAB 7: DANH MỤC ĐIỂM QR -->
+      <!-- TAB 6: DANH MỤC ĐIỂM QR -->
       <section id="tab-checkpoints" class="tab-panel hidden space-y-6">
         <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
           <div class="flex items-center justify-between mb-4">
@@ -862,7 +781,7 @@
         </div>
       </section>
 
-      <!-- TAB 8: QUẢN TRỊ SUPER ADMIN -->
+      <!-- TAB 7: QUẢN TRỊ SUPER ADMIN -->
       <section id="tab-admin" class="tab-panel hidden space-y-6">
         <div class="bg-amber-50 border border-amber-200 p-4 rounded-2xl text-xs text-amber-900">
           <strong>Chế độ Super Admin (Nguyễn Văn Huệ):</strong> Chỉ tài khoản của bạn mới hiển thị khu vực này để thêm dự án mới, gia hạn gói thuê bao hàng tháng và cấp tài khoản cho đối tác.
@@ -1551,7 +1470,7 @@
       const isBql = currentUser.Role === "Partner_Admin";
       const isManager = isSuperAdmin || isBql;
 
-      const allTabs = ["dashboard", "checklist", "plan", "incident", "maint_finance", "ops_finance", "checkpoints", "admin"];
+      const allTabs = ["dashboard", "checklist", "plan", "incident", "maint_finance", "checkpoints", "admin"];
       allTabs.forEach(tab => {
         const btn = document.querySelector(`.nav-btn[data-tab="${tab}"]`);
         if (!btn) return;
@@ -1569,7 +1488,7 @@
       document.getElementById("projectSelect").classList.toggle("hidden", !isSuperAdmin);
 
       document.getElementById("readOnlyBanner").classList.toggle("hidden", !isBql);
-      ["checklistForm", "routineForm", "incidentForm", "maintExpForm", "opsExpForm"].forEach(formId => {
+      ["checklistForm", "routineForm", "incidentForm", "maintExpForm"].forEach(formId => {
         const form = document.getElementById(formId);
         if (!form) return;
         form.querySelectorAll("input, select, textarea, button").forEach(el => {
@@ -1704,9 +1623,7 @@
       const incidents = filterRows(db.Incident_Repair_Log);
       const checkpoints = filterRows(db.Checkpoints);
       const maintBudgets = filterRows(db.Maintenance_Budget);
-      const opsBudgets = filterRows(db.Operations_Budget);
       const maintExps = filterRows(db.Maintenance_Expenses);
-      const opsExps = filterRows(db.Operations_Expenses);
 
       document.getElementById("kpiChecklist").textContent = checklists.length;
       document.getElementById("kpiPlan").textContent = plans.length;
@@ -1715,14 +1632,11 @@
 
       const maintTotal = maintBudgets.reduce((s, r) => s + Number(r.So_Tien_Du_Toan || 0), 0);
       const maintSpent = maintExps.filter(e => e.Trang_Thai_Duyet === "Đã duyệt").reduce((s, r) => s + Number(r.So_Tien_Thuc_Te || 0), 0);
-      const opsTotal = opsBudgets.reduce((s, r) => s + Number(r.So_Tien_Du_Toan || 0), 0);
-      const opsSpent = opsExps.filter(e => e.Trang_Thai_Duyet === "Đã duyệt").reduce((s, r) => s + Number(r.So_Tien_Thuc_Te || 0), 0);
 
       document.getElementById("kpiMaintBal").textContent = formatVND(maintTotal - maintSpent);
-      document.getElementById("kpiOpsBal").textContent = formatVND(opsTotal - opsSpent);
-      document.getElementById("kpiTotalSpent").textContent = formatVND(maintSpent + opsSpent);
+      document.getElementById("kpiTotalSpent").textContent = formatVND(maintSpent);
 
-      renderCharts(checklists, plans, incidents, maintTotal, maintSpent, opsTotal, opsSpent, maintExps);
+      renderCharts(checklists, plans, incidents, maintTotal, maintSpent, maintExps);
 
       const chkSel = document.getElementById("chkCheckpoint");
       const prevVal = chkSel.value;
@@ -1876,31 +1790,6 @@
         </tr>
       `).join("");
 
-      document.getElementById("opsBudgetBody").innerHTML = opsBudgets.map(r => {
-        const spent = opsExps.filter(e => e.Budget_ID === r.Budget_ID && e.Trang_Thai_Duyet === "Đã duyệt").reduce((s, e) => s + Number(e.So_Tien_Thuc_Te || 0), 0);
-        const est = Number(r.So_Tien_Du_Toan || 0);
-        return `<tr>
-          <td class="p-2.5 font-mono font-semibold">${r.Budget_ID}</td>
-          <td class="p-2.5">${r.Bo_Phan}</td>
-          <td class="p-2.5">${r.Ten_Hang_Muc_Du_Toan}</td>
-          <td class="p-2.5 text-right font-medium">${formatVND(est)}</td>
-          <td class="p-2.5 text-right text-red-600">${formatVND(spent)}</td>
-          <td class="p-2.5 text-right text-indigo-700 font-bold">${formatVND(est - spent)}</td>
-        </tr>`;
-      }).join("");
-
-      document.getElementById("oExpBudgetId").innerHTML = opsBudgets.map(r => `<option value="${r.Budget_ID}">${r.Budget_ID} - ${r.Ten_Hang_Muc_Du_Toan}</option>`).join("");
-      document.getElementById("opsExpBody").innerHTML = opsExps.slice().reverse().map(r => `
-        <tr>
-          <td class="p-2.5 font-mono">${r.Expense_ID}</td>
-          <td class="p-2.5">${formatVNDateOnly(r.Ngay_Chi)}</td>
-          <td class="p-2.5 font-mono text-indigo-800">${r.Budget_ID}</td>
-          <td class="p-2.5">${r.Noi_Dung_Chi}</td>
-          <td class="p-2.5 text-right font-semibold">${formatVND(r.So_Tien_Thuc_Te)}</td>
-          <td class="p-2.5"><span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[11px] font-semibold">${r.Trang_Thai_Duyet}</span></td>
-        </tr>
-      `).join("");
-
       document.getElementById("checkpointsTableBody").innerHTML = checkpoints.map(c => `
         <tr>
           <td class="p-2.5 font-mono font-bold text-blue-900">${c.Checkpoint_ID}</td>
@@ -1935,7 +1824,7 @@
       }
     }
 
-    function renderCharts(checklists, plans, incidents, maintTotal, maintSpent, opsTotal, opsSpent, maintExps) {
+    function renderCharts(checklists, plans, incidents, maintTotal, maintSpent, maintExps) {
       const normalCnt = checklists.filter(c => c.Danh_Gia === "Bình thường").length;
       const abnormalCnt = checklists.filter(c => c.Danh_Gia === "Bất thường").length;
       const planPending = plans.filter(p => p.Trang_Thai_Ke_Hoach !== "Hoàn thành").length;
@@ -1962,11 +1851,11 @@
       budgetChartInstance = new Chart(document.getElementById("budgetChart"), {
         type: "bar",
         data: {
-          labels: ["Quỹ Bảo trì (2%)", "Quỹ Vận hành"],
+          labels: ["Quỹ Bảo trì (2%)"],
           datasets: [
-            { label: "Dự toán năm", data: [maintTotal, opsTotal], backgroundColor: "#1e3a8a", borderRadius: 6 },
-            { label: "Đã chi thực tế", data: [maintSpent, opsSpent], backgroundColor: "#dc2626", borderRadius: 6 },
-            { label: "Số dư còn lại", data: [maintTotal - maintSpent, opsTotal - opsSpent], backgroundColor: "#16a34a", borderRadius: 6 }
+            { label: "Dự toán năm", data: [maintTotal], backgroundColor: "#1e3a8a", borderRadius: 6 },
+            { label: "Đã chi thực tế", data: [maintSpent], backgroundColor: "#dc2626", borderRadius: 6 },
+            { label: "Số dư còn lại", data: [maintTotal - maintSpent], backgroundColor: "#16a34a", borderRadius: 6 }
           ]
         },
         options: { responsive: true, maintainAspectRatio: false }
@@ -2837,28 +2726,6 @@
         Trang_Thai_Duyet: "Đã duyệt"
       };
       const result = await postToSheet("Maintenance_Expenses", row);
-      alert(result.message);
-      if (result.status === "ok") { e.target.reset(); await refreshData(); }
-    });
-
-    document.getElementById("opsExpForm").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      if (currentUser && currentUser.Role === "Partner_Admin") return;
-      const bId = document.getElementById("oExpBudgetId").value;
-      const bItem = (db.Operations_Budget || []).find(b => b.Budget_ID === bId) || {};
-      const row = {
-        Expense_ID: "EXP-VH-" + Date.now().toString().slice(-5),
-        Project_ID: bItem.Project_ID || getActiveProjectId(),
-        Bo_Phan: bItem.Bo_Phan || "Ky_Thuat",
-        Ngay_Chi: formatVNDateOnly(new Date()),
-        Budget_ID: bId,
-        Ma_Cong_Viec_Lien_Ket: "",
-        Noi_Dung_Chi: document.getElementById("oExpDesc").value,
-        So_Tien_Thuc_Te: Number(document.getElementById("oExpAmount").value),
-        So_To_Trinh_Hop_Dong: document.getElementById("oExpDoc").value,
-        Trang_Thai_Duyet: "Đã duyệt"
-      };
-      const result = await postToSheet("Operations_Expenses", row);
       alert(result.message);
       if (result.status === "ok") { e.target.reset(); await refreshData(); }
     });
