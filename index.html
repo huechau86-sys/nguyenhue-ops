@@ -150,6 +150,7 @@
           <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
             <h3 class="font-bold text-sm text-slate-800 mb-3">Ngân sách 3 Nguồn Quỹ Bảo trì (Dự toán vs. Đã chi)</h3>
             <div class="h-64"><canvas id="budgetChart"></canvas></div>
+            <div id="fundSummaryCards" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 mt-4 pt-3 border-t border-slate-100 text-xs"></div>
           </div>
         </div>
 
@@ -590,6 +591,23 @@
           scales: { y: { beginAtZero: true, ticks: { callback: (val) => Number(val).toLocaleString("vi-VN") } } }
         }
       });
+
+      const summaryEl = document.getElementById("fundSummaryCards");
+      if (summaryEl) {
+        const funds = [
+          { name: "1. Bảo trì Định kỳ", est: fundEst.dinh_ky, spent: fundSpent.dinh_ky, color: "border-blue-500 bg-blue-50/60", text: "text-blue-900" },
+          { name: "2. Sửa chữa & Thay thế", est: fundEst.sua_chua, spent: fundSpent.sua_chua, color: "border-amber-500 bg-amber-50/60", text: "text-amber-900" },
+          { name: "3. Dự phòng Rủi ro", est: fundEst.du_phong, spent: fundSpent.du_phong, color: "border-emerald-500 bg-emerald-50/60", text: "text-emerald-900" }
+        ];
+        summaryEl.innerHTML = funds.map(f => `
+          <div class="p-2.5 rounded-xl border-l-4 ${f.color}">
+            <p class="font-bold ${f.text} truncate">${f.name}</p>
+            <p class="text-slate-600 mt-1">Dự toán: <strong class="text-slate-900">${formatVND(f.est)}</strong></p>
+            <p class="text-slate-600">Đã chi: <strong class="text-red-600">${formatVND(f.spent)}</strong></p>
+            <p class="text-slate-600">Còn lại: <strong class="text-emerald-700">${formatVND(f.est - f.spent)}</strong></p>
+          </div>
+        `).join("");
+      }
 
       const monthLabels = ["T1", "T2", "T3", "T4", "T5", "T6", "T7", "T8", "T9", "T10", "T11", "T12"];
       const chkOk12 = Array(12).fill(0);
