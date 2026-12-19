@@ -1117,6 +1117,7 @@
       renderModalGallery(metaHtml, photos, row.Routine_ID || "nghiemthu");
     }
 
+    // ĐÃ SỬA: Bắt chắc chắn mọi link Google Drive & báo rõ nếu ô còn là tên file
     function openIncidentViewer(index) {
       const row = renderedIncidentsCache[index];
       if (!row) return;
@@ -1132,14 +1133,19 @@
         : "";
 
       let videoPlayerHtml = "";
+      let videoOriginalUrl = "";
       if (row.Video_Su_Co) {
         const vidUrl = String(row.Video_Su_Co).trim();
         const driveIdMatch = vidUrl.match(/[?&]id=([^&#]+)/) || vidUrl.match(/\/d\/([^/?#]+)/);
         if (driveIdMatch) {
           const embedUrl = `https://drive.google.com/file/d/${driveIdMatch[1]}/preview`;
+          videoOriginalUrl = `https://drive.google.com/file/d/${driveIdMatch[1]}/view`;
           videoPlayerHtml = `<iframe src="${embedUrl}" class="w-full h-72 bg-black border-0" allow="autoplay; fullscreen" allowfullscreen></iframe>`;
-        } else {
+        } else if (/^https?:\/\//i.test(vidUrl) || vidUrl.startsWith("data:video/")) {
+          videoOriginalUrl = /^https?:\/\//i.test(vidUrl) ? vidUrl : "";
           videoPlayerHtml = `<video src="${vidUrl}" controls playsinline class="w-full max-h-80 bg-black"></video>`;
+        } else {
+          videoPlayerHtml = `<div class="p-4 text-center text-amber-300 bg-slate-900 text-xs">⚠️ Chưa lấy được link Drive của video: <span class="font-mono">${vidUrl}</span><br><span class="text-slate-400">Hãy kiểm tra lại việc Deploy phiên bản mới cho Google Apps Script.</span></div>`;
         }
       }
 
@@ -1147,7 +1153,7 @@
         ? `<div class="bg-slate-900 rounded-xl overflow-hidden border border-slate-300">
              <div class="px-3 py-1.5 bg-slate-800 text-white text-[11px] font-semibold flex items-center justify-between">
                <span>🎥 Video hiện trường sự cố</span>
-               ${String(row.Video_Su_Co).startsWith("http") ? `<a href="${row.Video_Su_Co}" target="_blank" class="px-2 py-0.5 bg-blue-600 hover:bg-blue-500 rounded text-white">↗ Mở gốc</a>` : ""}
+               ${videoOriginalUrl ? `<a href="${videoOriginalUrl}" target="_blank" class="px-2 py-0.5 bg-blue-600 hover:bg-blue-500 rounded text-white">↗ Mở gốc</a>` : ""}
              </div>
              ${videoPlayerHtml}
            </div>`
@@ -1280,6 +1286,7 @@
       getGpsLocation("incGps");
     }
 
+    // ĐÃ SỬA: Nhận diện video đã lưu trên Google Drive khi mở lại phiếu sửa sự cố
     function resumeIncident(incidentId) {
       if (currentUser && currentUser.Role === "Partner_Admin") return;
       const row = (db.Incident_Repair_Log || []).find(r => String(r.Incident_ID).trim() === String(incidentId).trim());
@@ -1315,9 +1322,17 @@
 
       clearIncidentVideo();
       if (row.Video_Su_Co) {
-        incRecordedVideoDataUrl = row.Video_Su_Co;
-        document.getElementById("incVideoPlayback").src = row.Video_Su_Co;
-        document.getElementById("incVideoMetaText").textContent = "Video đã lưu trước đó";
+        const vidUrl = String(row.Video_Su_Co).trim();
+        incRecordedVideoDataUrl = vidUrl;
+        const playVideo = document.getElementById("incVideoPlayback");
+        const isDrive = /drive\.google\.com/i.test(vidUrl);
+        if (isDrive) {
+          document.getElementById("incVideoMetaText").textContent = "Video đã lưu trên Google Drive";
+          playVideo.removeAttribute("src");
+        } else {
+          playVideo.src = vidUrl;
+          document.getElementById("incVideoMetaText").textContent = "Video đã lưu trước đó";
+        }
         document.getElementById("incVideoPlaybackBox").classList.remove("hidden");
         document.getElementById("incStartVideoBtn").classList.add("hidden");
       }
