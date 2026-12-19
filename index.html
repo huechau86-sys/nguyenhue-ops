@@ -824,7 +824,7 @@
               <input type="text" id="usrName" required placeholder="Họ và tên" class="p-2 rounded border border-slate-300" />
               <select id="usrRole" class="p-2 rounded border border-slate-300 bg-white">
                 <option value="Partner_Admin">Partner_Admin (Ban Quản lý - Chỉ xem)</option>
-                <option value="Technician">Technician (Kỹ thuật viên - 2 tab)</option>
+                <option value="Technician">Technician (Kỹ thuật viên - 3 tab)</option>
                 <option value="Staff">Staff (Vệ sinh / Bảo vệ - 2 tab)</option>
               </select>
               <input type="text" id="usrProject" required placeholder="Mã Dự án (VD: PRJ-ASCENTIA)" class="p-2 rounded border border-slate-300" />
@@ -1117,7 +1117,6 @@
       renderModalGallery(metaHtml, photos, row.Routine_ID || "nghiemthu");
     }
 
-    // ĐÃ SỬA: Bắt chắc chắn mọi link Google Drive & báo rõ nếu ô còn là tên file
     function openIncidentViewer(index) {
       const row = renderedIncidentsCache[index];
       if (!row) return;
@@ -1286,7 +1285,6 @@
       getGpsLocation("incGps");
     }
 
-    // ĐÃ SỬA: Nhận diện video đã lưu trên Google Drive khi mở lại phiếu sửa sự cố
     function resumeIncident(incidentId) {
       if (currentUser && currentUser.Role === "Partner_Admin") return;
       const row = (db.Incident_Repair_Log || []).find(r => String(r.Incident_ID).trim() === String(incidentId).trim());
@@ -1488,12 +1486,14 @@
       location.reload();
     }
 
+    // ĐÃ SỬA: Mở thêm tab Kế hoạch & Định kỳ cho Technician (3 tab)
     function setupUserInterface() {
       document.getElementById("roleBadge").textContent = currentUser.Role;
       document.getElementById("userInfoText").textContent = `${currentUser.Ho_Ten} (${currentUser.Email})`;
 
       const isSuperAdmin = currentUser.Role === "Super_Admin";
       const isBql = currentUser.Role === "Partner_Admin";
+      const isTechnician = currentUser.Role === "Technician";
       const isManager = isSuperAdmin || isBql;
 
       const allTabs = ["dashboard", "checklist", "plan", "incident", "maint_finance", "checkpoints", "admin"];
@@ -1504,6 +1504,8 @@
           btn.classList.toggle("hidden", !isSuperAdmin);
         } else if (isManager) {
           btn.classList.remove("hidden");
+        } else if (isTechnician) {
+          btn.classList.toggle("hidden", tab !== "checklist" && tab !== "plan" && tab !== "incident");
         } else {
           btn.classList.toggle("hidden", tab !== "checklist" && tab !== "incident");
         }
@@ -1556,13 +1558,18 @@
       renderAllViews();
     }
 
+    // ĐÃ SỬA: Cho phép Technician chuyển vào tab 'plan'
     function switchTab(tabId) {
       if (currentUser) {
         const isSuperAdmin = currentUser.Role === "Super_Admin";
         const isManager = isSuperAdmin || currentUser.Role === "Partner_Admin";
+        const isTechnician = currentUser.Role === "Technician";
         if (tabId === "admin" && !isSuperAdmin) return;
-        if (!isManager && tabId !== "checklist" && tabId !== "incident") {
-          tabId = "checklist";
+        if (!isManager) {
+          const allowed = isTechnician
+            ? ["checklist", "plan", "incident"]
+            : ["checklist", "incident"];
+          if (!allowed.includes(tabId)) tabId = "checklist";
         }
       }
 
