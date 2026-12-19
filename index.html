@@ -520,7 +520,7 @@
       document.getElementById("kpiPlan").textContent = plans.length;
       document.getElementById("kpiIncident").textContent = incidents.filter(i => i.Trang_Thai !== "Hoàn tất").length;
 
-      const maintTotal = maintBudgets.reduce((s, r) => s + Number(r.So_Tien_Du_Toan || 0), 0);
+      const maintTotal = 2246078824;
       const maintSpent = maintExps.filter(e => e.Trang_Thai_Duyet === "Đã duyệt").reduce((s, r) => s + Number(r.So_Tien_Thuc_Te || 0), 0);
       document.getElementById("kpiMaintBal").textContent = formatVND(maintTotal - maintSpent);
       document.getElementById("kpiTotalSpent").textContent = formatVND(maintSpent);
@@ -557,12 +557,14 @@
 
       const maintBudgets = filterRows(db.Maintenance_Budget);
       const budgetMap = {};
-      const fundEst = { dinh_ky: 0, sua_chua: 0, du_phong: 0 };
+      const fundEst = {
+        dinh_ky: 444709364,   // 1. Bảo trì định kỳ (19,80%)
+        sua_chua: 648445000,  // 2. Sửa chữa & thay thế dự kiến (28,87%)
+        du_phong: 1152924460  // 3. Phát sinh dự phòng rủi ro (51,33%)
+      };
       const fundSpent = { dinh_ky: 0, sua_chua: 0, du_phong: 0 };
       maintBudgets.forEach(b => {
-        const key = classifyMaintFund(b);
-        budgetMap[b.Budget_ID] = key;
-        fundEst[key] += Number(b.So_Tien_Du_Toan || 0);
+        budgetMap[b.Budget_ID] = classifyMaintFund(b);
       });
       const fundMonthly = { dinh_ky: Array(12).fill(0), sua_chua: Array(12).fill(0), du_phong: Array(12).fill(0) };
       (maintExps || []).forEach(e => {
