@@ -270,7 +270,7 @@
                 </div>
 
                 <div id="chkLiveCamBox" class="hidden space-y-2">
-                  <video id="chkLiveVideo" autoplay playsinline class="w-full rounded-lg bg-black max-h-56 object-cover"></video>
+                  <video id="chkLiveVideo" autoplay muted playsinline class="w-full rounded-lg bg-black max-h-56 object-cover"></video>
                   <div class="flex gap-2">
                     <button type="button" onclick="captureLivePhoto('chk')" class="flex-1 py-2 bg-emerald-600 hover:bg-emerald-500 text-white font-semibold rounded-lg">
                       📸 Chụp ảnh này
@@ -450,7 +450,7 @@
                 </div>
 
                 <div id="rtnLiveCamBox" class="hidden space-y-2">
-                  <video id="rtnLiveVideo" autoplay playsinline class="w-full rounded-lg bg-black max-h-56 object-cover"></video>
+                  <video id="rtnLiveVideo" autoplay muted playsinline class="w-full rounded-lg bg-black max-h-56 object-cover"></video>
                   <div class="flex gap-2">
                     <button type="button" onclick="captureLivePhoto('rtn')" class="flex-1 py-2 bg-emerald-600 hover:bg-emerald-500 text-white font-semibold rounded-lg">
                       📸 Chụp ảnh này
@@ -582,7 +582,7 @@
                 </div>
 
                 <div id="incLiveCamBox" class="hidden space-y-2">
-                  <video id="incLiveVideo" autoplay playsinline class="w-full rounded-lg bg-black max-h-56 object-cover"></video>
+                  <video id="incLiveVideo" autoplay muted playsinline class="w-full rounded-lg bg-black max-h-56 object-cover"></video>
                   <div class="flex gap-2">
                     <button type="button" onclick="captureLivePhoto('inc')" class="flex-1 py-2 bg-emerald-600 hover:bg-emerald-500 text-white font-semibold rounded-lg">
                       📸 Chụp ảnh sự cố này
@@ -1399,6 +1399,12 @@
     }
 
     window.addEventListener("DOMContentLoaded", () => {
+      // Cảnh báo nếu mở bằng trình duyệt nhúng trong Zalo / Facebook trên Android
+      const ua = navigator.userAgent || navigator.vendor || window.opera;
+      if (/Zalo|FBAN|FBAV|Messenger/i.test(ua)) {
+        alert("⚠️ Bạn đang mở web bằng trình duyệt của Zalo/Messenger nên camera có thể bị đen trên điện thoại Android.\n\nVui lòng bấm dấu 3 chấm (⋮) góc trên bên phải -> chọn 'Mở bằng trình duyệt' (Google Chrome) để sử dụng bình thường!");
+      }
+
       const savedEmail = localStorage.getItem("nh_ops_email");
       const savedPin = localStorage.getItem("nh_ops_pin") || "";
       const urlParams = new URLSearchParams(window.location.search);
@@ -2171,10 +2177,13 @@
     }
 
     async function startLiveCamera(target) {
+      // 1. Bắt buộc đóng Camera quét QR và Camera khác nếu đang mở để tránh kẹt phần cứng Android
+      if (activeQrTarget) stopQrScanner(activeQrTarget);
       if (activeCamTarget && activeCamTarget !== target) {
         stopLiveCamera(activeCamTarget);
       }
       if (target === "inc") stopIncidentVideoRecord();
+
       const list = getPhotoList(target);
       if (list.length >= MAX_PHOTOS) {
         alert(`Đã đủ tối đa ${MAX_PHOTOS} ảnh hiện trường cho phiếu này.`);
@@ -2188,19 +2197,44 @@
       if (!isValidGps(document.getElementById(gpsInputId).value)) {
         getGpsLocation(gpsInputId);
       }
+
       const box = document.getElementById(`${target}LiveCamBox`);
       const video = document.getElementById(`${target}LiveVideo`);
+
+      // Đảm bảo các thuộc tính bắt buộc cho cả iOS & Android
+      video.muted = true;
+      video.playsInline = true;
+      video.setAttribute("muted", "");
+      video.setAttribute("playsinline", "");
+      video.setAttribute("autoplay", "");
+
       try {
-        activeMediaStream = await navigator.mediaDevices.getUserMedia({
-          video: { facingMode: { ideal: "environment" }, width: { ideal: 1280 }, height: { ideal: 720 } },
-          audio: false
-        });
+        try {
+          activeMediaStream = await navigator.mediaDevices.getUserMedia({
+            video: { facingMode: { ideal: "environment" }, width: { ideal: 1280 }, height: { ideal: 720 } },
+            audio: false
+          });
+        } catch (fallbackErr) {
+          // Dự phòng cho máy Android đời cũ không hỗ trợ tham số width/height ideal
+          activeMediaStream = await navigator.mediaDevices.getUserMedia({
+            video: { facingMode: { ideal: "environment" } },
+            audio: false
+          });
+        }
+
         activeCamTarget = target;
         video.srcObject = activeMediaStream;
         box.classList.remove("hidden");
         document.getElementById(`${target}OpenLiveCamBtn`).classList.add("hidden");
+
+        // Chờ metadata sẵn sàng rồi mới ép play() để Chrome Android không bị khung đen
+        await new Promise((resolve) => {
+          video.onloadedmetadata = () => resolve();
+          setTimeout(resolve, 1000);
+        });
+        await video.play().catch(() => {});
       } catch (err) {
-        alert("Không thể mở Camera trực tiếp (" + err.message + "). Vui lòng mở trực tiếp trên trình duyệt Safari và cấp quyền Camera.");
+        alert("Không thể mở Camera trực tiếp (" + err.message + "). Vui lòng mở bằng Google Chrome (Android) hoặc Safari (iPhone) và cấp quyền Camera.");
       }
     }
 
@@ -2210,11 +2244,13 @@
         activeMediaStream.getTracks().forEach(track => track.stop());
         activeMediaStream = null;
       }
-      activeCamTarget = null;
       if (t) {
+        const video = document.getElementById(`${t}LiveVideo`);
+        if (video) video.srcObject = null;
         document.getElementById(`${t}LiveCamBox`).classList.add("hidden");
         renderCapturedPhotosUI(t);
       }
+      activeCamTarget = null;
     }
 
     function captureLivePhoto(target) {
@@ -2393,6 +2429,7 @@
     }
 
     function toggleQrScanner(target) {
+      if (activeCamTarget) stopLiveCamera(activeCamTarget);
       const box = document.getElementById(`${target}QrReaderBox`);
       if (!box.classList.contains("hidden")) { stopQrScanner(target); return; }
       if (activeQrTarget && activeQrTarget !== target) stopQrScanner(activeQrTarget);
