@@ -120,7 +120,7 @@
       </div>
 
       <div id="readOnlyBanner" class="hidden mb-4 p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs font-medium">
-        👁️ <strong>Chế độ Ban Quản lý (Chỉ xem & Xuất báo cáo):</strong> Bạn có thể xem toàn bộ biểu đồ, theo dõi tiến độ và bấm <strong>⬇ Xuất CSV</strong> để làm báo cáo. Hệ thống khóa quyền chỉnh sửa dữ liệu.
+        👁️ <strong>Chế độ Ban Quản Trị / Ban Quản Lý (Chỉ xem & Xuất báo cáo):</strong> Bạn có thể xem đầy đủ 4 bộ phận, toàn bộ biểu đồ, theo dõi tiến độ và bấm <strong>⬇ Xuất CSV</strong> để làm báo cáo. Hệ thống khóa quyền chỉnh sửa dữ liệu.
       </div>
 
       <!-- TAB 1: DASHBOARD -->
@@ -823,6 +823,7 @@
               <input type="email" id="usrEmail" required placeholder="Email người dùng" class="p-2 rounded border border-slate-300" />
               <input type="text" id="usrName" required placeholder="Họ và tên" class="p-2 rounded border border-slate-300" />
               <select id="usrRole" class="p-2 rounded border border-slate-300 bg-white">
+                <option value="BQT">BQT (Ban Quản Trị - Xem 4 bộ phận)</option>
                 <option value="Partner_Admin">Partner_Admin (Ban Quản lý - Chỉ xem)</option>
                 <option value="Technician">Technician (Kỹ thuật viên - 3 tab)</option>
                 <option value="Staff">Staff (Vệ sinh / Bảo vệ - 2 tab)</option>
@@ -915,6 +916,13 @@
     let checklist12mChartInstance = null;
     let maint12mChartInstance = null;
     let plan12mChartInstance = null;
+
+    // Hàm kiểm tra quyền chỉ xem (BQT & Partner_Admin)
+    function isReadOnlyRole(user) {
+      if (!user) return false;
+      const role = String(user.Role || "").trim();
+      return role === "Partner_Admin" || role === "BQT";
+    }
 
     function getDisplayName(emailOrName) {
       const val = String(emailOrName || "").trim();
@@ -1101,7 +1109,7 @@
       document.getElementById("modalTitle").textContent = `Nghiệm thu ${row.Routine_ID || ""} • ${row.Plan_ID || ""}`;
       document.getElementById("modalSubTitle").textContent = `Thời gian (GMT+7): ${timeStr} | Nhà thầu: ${row.Don_Vi_Hoac_KTV || "-"} | GPS: ${row.Toa_Do_GPS || "Không có"}`;
 
-      const canEdit = currentUser && currentUser.Role !== "Partner_Admin";
+      const canEdit = currentUser && !isReadOnlyRole(currentUser);
       const resumeBtnHtml = (canEdit && String(row.Ket_Qua_Nghiem_Thu || "").includes("Đang thực hiện"))
         ? `<div class="flex justify-end"><button type="button" onclick="closePhotoViewer(); resumeRoutineDraft('${row.Routine_ID}')" class="px-4 py-2 bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold rounded-xl shadow">▶️ Mở lại phiếu tạm này để chụp ảnh & chốt hoàn thành</button></div>`
         : "";
@@ -1126,7 +1134,7 @@
       document.getElementById("modalTitle").textContent = `Sự cố ${row.Incident_ID || ""} • ${row.Bo_Phan || ""} (${row.Trang_Thai || ""})`;
       document.getElementById("modalSubTitle").textContent = `Thời gian (GMT+7): ${timeStr} | Điểm QR: ${row.Checkpoint_ID || "-"} | GPS: ${row.Toa_Do_GPS || "Không có"}`;
 
-      const canEdit = currentUser && currentUser.Role !== "Partner_Admin";
+      const canEdit = currentUser && !isReadOnlyRole(currentUser);
       const resumeBtnHtml = (canEdit && row.Trang_Thai !== "Hoàn tất")
         ? `<div class="flex justify-end"><button type="button" onclick="closePhotoViewer(); resumeIncident('${row.Incident_ID}')" class="px-4 py-2 bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold rounded-xl shadow">▶️ Mở lại để cập nhật sửa chữa & chốt Hoàn tất</button></div>`
         : "";
@@ -1286,7 +1294,7 @@
     }
 
     function resumeIncident(incidentId) {
-      if (currentUser && currentUser.Role === "Partner_Admin") return;
+      if (isReadOnlyRole(currentUser)) return;
       const row = (db.Incident_Repair_Log || []).find(r => String(r.Incident_ID).trim() === String(incidentId).trim());
       if (!row) {
         alert("Không tìm thấy phiếu sự cố " + incidentId);
@@ -1355,7 +1363,7 @@
     }
 
     function resumeRoutineDraft(routineId) {
-      if (currentUser && currentUser.Role === "Partner_Admin") return;
+      if (isReadOnlyRole(currentUser)) return;
       const row = (db.Routine_Log || []).find(r => String(r.Routine_ID).trim() === String(routineId).trim());
       if (!row) {
         alert("Không tìm thấy phiếu lưu tạm " + routineId);
@@ -1399,7 +1407,6 @@
     }
 
     window.addEventListener("DOMContentLoaded", () => {
-      // Cảnh báo nếu mở bằng trình duyệt nhúng trong Zalo / Facebook trên Android
       const ua = navigator.userAgent || navigator.vendor || window.opera;
       if (/Zalo|FBAN|FBAV|Messenger/i.test(ua)) {
         alert("⚠️ Bạn đang mở web bằng trình duyệt của Zalo/Messenger nên camera có thể bị đen trên điện thoại Android.\n\nVui lòng bấm dấu 3 chấm (⋮) góc trên bên phải -> chọn 'Mở bằng trình duyệt' (Google Chrome) để sử dụng bình thường!");
@@ -1452,8 +1459,7 @@
         setupUserInterface();
         renderAllViews();
 
-        const isReadOnlyBql = currentUser.Role === "Partner_Admin";
-        if (!isReadOnlyBql) {
+        if (!isReadOnlyRole(currentUser)) {
           resetChecklistSession();
           resetIncidentSession();
           resetRoutineSession();
@@ -1492,13 +1498,13 @@
       location.reload();
     }
 
-    // ĐÃ SỬA: Mở thêm tab Kế hoạch & Định kỳ cho Technician (3 tab)
+    // ĐÃ CẬP NHẬT: Hỗ trợ cả BQT và Partner_Admin xem đầy đủ 4 bộ phận & 6 tab (chỉ xem)
     function setupUserInterface() {
       document.getElementById("roleBadge").textContent = currentUser.Role;
       document.getElementById("userInfoText").textContent = `${currentUser.Ho_Ten} (${currentUser.Email})`;
 
       const isSuperAdmin = currentUser.Role === "Super_Admin";
-      const isBql = currentUser.Role === "Partner_Admin";
+      const isBql = isReadOnlyRole(currentUser);
       const isTechnician = currentUser.Role === "Technician";
       const isManager = isSuperAdmin || isBql;
 
@@ -1542,6 +1548,8 @@
 
       if (!isManager) {
         switchTab("checklist");
+      } else {
+        switchTab("dashboard");
       }
     }
 
@@ -1564,11 +1572,10 @@
       renderAllViews();
     }
 
-    // ĐÃ SỬA: Cho phép Technician chuyển vào tab 'plan'
     function switchTab(tabId) {
       if (currentUser) {
         const isSuperAdmin = currentUser.Role === "Super_Admin";
-        const isManager = isSuperAdmin || currentUser.Role === "Partner_Admin";
+        const isManager = isSuperAdmin || isReadOnlyRole(currentUser);
         const isTechnician = currentUser.Role === "Technician";
         if (tabId === "admin" && !isSuperAdmin) return;
         if (!isManager) {
@@ -1593,8 +1600,7 @@
           b.classList.add("text-slate-600");
         }
       });
-      const isReadOnlyBql = currentUser && currentUser.Role === "Partner_Admin";
-      if (!isReadOnlyBql) {
+      if (!isReadOnlyRole(currentUser)) {
         if (tabId === "checklist" && !document.getElementById("chkStartTime").value) resetChecklistSession();
         if (tabId === "incident" && !document.getElementById("incStartTime").value) resetIncidentSession();
         if (tabId === "plan" && !document.getElementById("rtnStartTime").value) resetRoutineSession();
@@ -1625,8 +1631,8 @@
     }
 
     async function updatePlanStatus(planId, newStatus) {
-      if (currentUser && currentUser.Role === "Partner_Admin") {
-        alert("Tài khoản Ban Quản lý chỉ có quyền xem báo cáo và xuất CSV.");
+      if (isReadOnlyRole(currentUser)) {
+        alert("Tài khoản Ban Quản Trị / Ban Quản lý chỉ có quyền xem báo cáo và xuất CSV.");
         return;
       }
       document.getElementById("loadingBanner").classList.remove("hidden");
@@ -1655,7 +1661,7 @@
     }
 
     function renderAllViews() {
-      const isBql = currentUser && currentUser.Role === "Partner_Admin";
+      const isBql = isReadOnlyRole(currentUser);
       const checklists = filterRows(db.Daily_Checklist);
       const plans = filterRows(db.Operation_Plan);
       const routines = filterRows(db.Routine_Log);
@@ -2023,7 +2029,7 @@
         if (!startM || startM < 1 || startM > 12) return;
 
         const freq = String(p.Tan_Suat || "").toLowerCase();
-        let step = 12; // Mặc định: 01 năm/lần
+        let step = 12;
         if (freq.includes("01 tháng") || freq.includes("1 tháng")) step = 1;
         else if (freq.includes("02 tháng") || freq.includes("2 tháng")) step = 2;
         else if (freq.includes("03 tháng") || freq.includes("3 tháng")) step = 3;
@@ -2122,7 +2128,7 @@
         }
       }
 
-      if (currentUser && currentUser.Role !== "Partner_Admin") {
+      if (currentUser && !isReadOnlyRole(currentUser)) {
         statusSel.disabled = false;
       }
       alertBox.classList.add("hidden");
@@ -2177,7 +2183,6 @@
     }
 
     async function startLiveCamera(target) {
-      // 1. Bắt buộc đóng Camera quét QR và Camera khác nếu đang mở để tránh kẹt phần cứng Android
       if (activeQrTarget) stopQrScanner(activeQrTarget);
       if (activeCamTarget && activeCamTarget !== target) {
         stopLiveCamera(activeCamTarget);
@@ -2201,7 +2206,6 @@
       const box = document.getElementById(`${target}LiveCamBox`);
       const video = document.getElementById(`${target}LiveVideo`);
 
-      // Đảm bảo các thuộc tính bắt buộc cho cả iOS & Android
       video.muted = true;
       video.playsInline = true;
       video.setAttribute("muted", "");
@@ -2215,7 +2219,6 @@
             audio: false
           });
         } catch (fallbackErr) {
-          // Dự phòng cho máy Android đời cũ không hỗ trợ tham số width/height ideal
           activeMediaStream = await navigator.mediaDevices.getUserMedia({
             video: { facingMode: { ideal: "environment" } },
             audio: false
@@ -2227,7 +2230,6 @@
         box.classList.remove("hidden");
         document.getElementById(`${target}OpenLiveCamBtn`).classList.add("hidden");
 
-        // Chờ metadata sẵn sàng rồi mới ép play() để Chrome Android không bị khung đen
         await new Promise((resolve) => {
           video.onloadedmetadata = () => resolve();
           setTimeout(resolve, 1000);
@@ -2517,7 +2519,7 @@
 
     document.getElementById("checklistForm").addEventListener("submit", async (e) => {
       e.preventDefault();
-      if (currentUser && currentUser.Role === "Partner_Admin") return;
+      if (isReadOnlyRole(currentUser)) return;
       const gpsVal = document.getElementById("chkGps").value;
       if (!isValidGps(gpsVal)) {
         if (!gpsVal || gpsVal === "Đang định vị...") {
@@ -2597,7 +2599,7 @@
     });
 
     async function submitRoutineWork(mode) {
-      if (currentUser && currentUser.Role === "Partner_Admin") return;
+      if (isReadOnlyRole(currentUser)) return;
       const cpId = document.getElementById("rtnCheckpointId").value.trim();
       const planId = document.getElementById("rtnPlanId").value;
       const plan = (db.Operation_Plan || []).find(p => p.Plan_ID === planId) || {};
@@ -2723,7 +2725,7 @@
 
     document.getElementById("incidentForm").addEventListener("submit", async (e) => {
       e.preventDefault();
-      if (currentUser && currentUser.Role === "Partner_Admin") return;
+      if (isReadOnlyRole(currentUser)) return;
       const gpsVal = document.getElementById("incGps").value;
       if (!isValidGps(gpsVal)) {
         if (!gpsVal || gpsVal === "Đang định vị...") {
@@ -2820,7 +2822,7 @@
 
     document.getElementById("maintExpForm").addEventListener("submit", async (e) => {
       e.preventDefault();
-      if (currentUser && currentUser.Role === "Partner_Admin") return;
+      if (isReadOnlyRole(currentUser)) return;
       const bId = document.getElementById("mExpBudgetId").value;
       const bItem = (db.Maintenance_Budget || []).find(b => b.Budget_ID === bId) || {};
       const row = {
