@@ -1066,13 +1066,24 @@
       return false;
     }
 
+    // Chuyển link Google Drive sang dạng thumbnail để tránh bị chặn khi tải 3 ảnh cùng lúc
+    function normalizeDriveImageUrl(url) {
+      const s = String(url || "").trim();
+      const match = s.match(/[?&]id=([^&#]+)/) || s.match(/\/d\/([^/?#]+)/);
+      if (match && s.includes("drive.google.com")) {
+        return `https://drive.google.com/thumbnail?id=${match[1]}&sz=w1000`;
+      }
+      return s;
+    }
+
     function extractRowPhotos(row) {
       const candidates = [row.Anh_Chup_1, row.Anh_Chup_2, row.Anh_Chup_3, row.Anh_Chup_Live, row.Anh_Bien_Ban];
       const valid = [];
       candidates.forEach(item => {
         const val = String(item || "").trim();
-        if ((val.startsWith("data:image/") || val.startsWith("http")) && !valid.includes(val)) {
-          valid.push(val);
+        if (val.startsWith("data:image/") || val.startsWith("http")) {
+          const normalized = normalizeDriveImageUrl(val);
+          if (!valid.includes(normalized)) valid.push(normalized);
         }
       });
       return valid.slice(0, 3);
